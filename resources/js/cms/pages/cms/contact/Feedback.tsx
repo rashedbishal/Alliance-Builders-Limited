@@ -1,6 +1,9 @@
+import { Link } from '@inertiajs/react';
+import { format } from 'date-fns';
 import { useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
 import { route } from 'ziggy-js';
+import DatePickerField from '@/cms/components/DatePickerField';
+import FeedbackDetailModal from '@/cms/components/FeedbackDetailModal';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 
 interface Feedback {
@@ -34,6 +37,9 @@ interface Props {
 export default function FeedbackIndex({ feedbacks }: Props) {
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
+    // Index (in the current page) of the submission shown in the details modal.
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const today = format(new Date(), 'yyyy-MM-dd');
 
     const canDownload = fromDate !== '' && toDate !== '';
 
@@ -85,11 +91,11 @@ export default function FeedbackIndex({ feedbacks }: Props) {
                             minWidth: 160,
                         }}
                     >
-                        <label>From Date</label>
-                        <input
-                            type="date"
+                        <DatePickerField
+                            label="From Date"
                             value={fromDate}
-                            onChange={(e) => setFromDate(e.target.value)}
+                            onChange={setFromDate}
+                            max={toDate || today}
                         />
                     </div>
                     <div
@@ -100,11 +106,12 @@ export default function FeedbackIndex({ feedbacks }: Props) {
                             minWidth: 160,
                         }}
                     >
-                        <label>To Date</label>
-                        <input
-                            type="date"
+                        <DatePickerField
+                            label="To Date"
                             value={toDate}
-                            onChange={(e) => setToDate(e.target.value)}
+                            onChange={setToDate}
+                            min={fromDate || undefined}
+                            max={today}
                         />
                     </div>
                     <div style={{ flex: '0 0 auto' }}>
@@ -173,6 +180,16 @@ export default function FeedbackIndex({ feedbacks }: Props) {
                         {feedbacks.total} total
                     </span>
                 </div>
+                <p
+                    style={{
+                        fontSize: '0.75rem',
+                        color: 'var(--muted)',
+                        margin: '-8px 0 14px',
+                    }}
+                >
+                    Click a submission to see the full message and contact
+                    details.
+                </p>
 
                 <div style={{ overflowX: 'auto', borderRadius: 10 }}>
                     <table
@@ -242,22 +259,23 @@ export default function FeedbackIndex({ feedbacks }: Props) {
                                 feedbacks.data.map((item, idx) => (
                                     <tr
                                         key={item.id}
+                                        // Whole row opens the details modal (mouse, Enter or Space).
+                                        tabIndex={0}
+                                        aria-label={`View submission from ${item.name}`}
+                                        onClick={() => setSelectedIndex(idx)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedIndex(idx);
+                                            }
+                                        }}
+                                        className="feedback-row"
                                         style={{
                                             borderBottom:
                                                 '1px solid rgba(201,168,76,0.07)',
                                             transition: 'background 0.15s',
+                                            cursor: 'pointer',
                                         }}
-                                        onMouseEnter={(e) =>
-                                            ((
-                                                e.currentTarget as HTMLTableRowElement
-                                            ).style.background =
-                                                'rgba(201,168,76,0.03)')
-                                        }
-                                        onMouseLeave={(e) =>
-                                            ((
-                                                e.currentTarget as HTMLTableRowElement
-                                            ).style.background = 'transparent')
-                                        }
                                     >
                                         <td
                                             style={{
@@ -412,6 +430,20 @@ export default function FeedbackIndex({ feedbacks }: Props) {
                     </div>
                 )}
             </div>
+
+            <FeedbackDetailModal
+                items={feedbacks.data}
+                index={selectedIndex}
+                serialStart={startSerial}
+                onIndexChange={setSelectedIndex}
+                onClose={() => setSelectedIndex(null)}
+            />
+
+            <style>{`
+                .feedback-row:hover { background: rgba(201,168,76,0.05); }
+                .feedback-row:focus-visible { outline: none; background: rgba(201,168,76,0.08); box-shadow: inset 3px 0 0 var(--gold); }
+                .cms-date-field { margin-bottom: 0; }
+            `}</style>
         </CMSLayout>
     );
 }

@@ -138,7 +138,7 @@ const Contact = () => {
                             <p className="mb-1 text-sm leading-relaxed text-white/50">
                                 We've received your message and will get back to
                                 you within{' '}
-                                <strong className="text-primary">
+                                <strong className="text-sky-400">
                                     24 hours
                                 </strong>
                                 .
@@ -239,7 +239,7 @@ const Contact = () => {
                                 <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 md:p-10">
                                     {/* Form header */}
                                     <div className="mb-10">
-                                        <p className="mb-2 text-xs font-bold tracking-[0.3em] text-primary uppercase">
+                                        <p className="mb-2 text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">
                                             Get in Touch
                                         </p>
                                         <h2 className="text-3xl font-bold text-white md:text-4xl">
@@ -380,7 +380,7 @@ const Contact = () => {
                                 {/* Why Choose Us */}
                                 <ScrollAnimation delay={0.15}>
                                     <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
-                                        <p className="mb-2 text-xs font-bold tracking-[0.3em] text-primary uppercase">
+                                        <p className="mb-2 text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">
                                             Why Us
                                         </p>
                                         <h3 className="mb-6 text-2xl font-bold text-white">

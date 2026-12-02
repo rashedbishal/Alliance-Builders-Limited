@@ -7,6 +7,10 @@ import type {
     CompanyStats,
     HomeAboutContent,
 } from '@/types/PageContent';
+import {
+    DEFAULT_HOME_HERO_HEADLINE,
+    DEFAULT_MD_MESSAGE,
+} from '@/types/PageContent';
 
 interface Props {
     sections: {
@@ -54,6 +58,7 @@ function Field({
     error,
     multiline = false,
     hint,
+    rows = 3,
 }: {
     label: string;
     value: string;
@@ -61,13 +66,14 @@ function Field({
     error?: string;
     multiline?: boolean;
     hint?: string;
+    rows?: number;
 }) {
     return (
         <div className="form-group">
             <label>{label}</label>
             {multiline ? (
                 <textarea
-                    rows={3}
+                    rows={rows}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                 />
@@ -154,8 +160,18 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
     );
 }
 
-type AboutForm = Omit<AboutPageContent, 'md_image' | 'md_image_url'> & {
+type AboutForm = Omit<
+    AboutPageContent,
+    | 'md_image'
+    | 'md_image_url'
+    | 'hero_image'
+    | 'hero_image_url'
+    | 'story_image'
+    | 'story_image_url'
+> & {
     md_image_file: File | null;
+    hero_image_file: File | null;
+    story_image_file: File | null;
 };
 
 function AboutForm({ initial }: { initial: AboutPageContent }) {
@@ -174,8 +190,18 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
         md_name: initial.md_name ?? '',
         md_summary: initial.md_summary,
         md_image_file: null,
+        hero_image_file: null,
+        story_image_file: null,
         cta_heading: initial.cta_heading,
         cta_text: initial.cta_text,
+        // Prefilled with the text the page shows today, so saving without edits changes nothing.
+        md_message_heading:
+            initial.md_message_heading || DEFAULT_MD_MESSAGE.heading,
+        md_message_greeting:
+            initial.md_message_greeting || DEFAULT_MD_MESSAGE.greeting,
+        md_message_body: initial.md_message_body || DEFAULT_MD_MESSAGE.body,
+        md_message_signoff:
+            initial.md_message_signoff || DEFAULT_MD_MESSAGE.signoff,
     });
     const err = errors as Record<string, string>;
     const update = (path: Path, value: unknown) =>
@@ -194,6 +220,37 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
             multiline={multiline}
             hint={hint}
         />
+    );
+
+    const imageUpload = (
+        field: 'hero_image_file' | 'story_image_file',
+        label: string,
+        currentUrl: string | null | undefined,
+        hint: string,
+    ) => (
+        <div className="form-group">
+            <label>{label}</label>
+            {currentUrl && (
+                <img
+                    src={currentUrl}
+                    alt={`Current ${label.toLowerCase()}`}
+                    style={{
+                        width: 240,
+                        maxWidth: '100%',
+                        borderRadius: 8,
+                        marginBottom: 8,
+                        display: 'block',
+                    }}
+                />
+            )}
+            <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => update([field], e.target.files?.[0] ?? null)}
+            />
+            <FieldError message={err[field]} />
+            <p style={hintStyle}>{hint}</p>
+        </div>
     );
 
     const submit = (e: React.FormEvent) => {
@@ -215,6 +272,12 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     false,
                     'Separate items with " · ", e.g. Since 2013 · REHAB Member. Leave empty to hide.',
                 )}
+                {imageUpload(
+                    'hero_image_file',
+                    'Background Image',
+                    initial.hero_image_url,
+                    'Optional. JPG, PNG or WebP, up to 4 MB. A wide landscape image works best (e.g. 1920×1080). If none is uploaded, the default image is used.',
+                )}
             </SectionCard>
 
             <SectionCard title="Our Story">
@@ -233,6 +296,12 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     {text('years_value', 'Badge Value (e.g. 13+)')}
                     {text('years_label', 'Badge Label')}
                 </div>
+                {imageUpload(
+                    'story_image_file',
+                    'Image',
+                    initial.story_image_url,
+                    'Optional. JPG, PNG or WebP, up to 4 MB. Shown beside the story text (about 500px tall). If none is uploaded, the default image is used.',
+                )}
             </SectionCard>
 
             <SectionCard title="Management (Managing Director)">
@@ -271,11 +340,30 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     />
                     <FieldError message={err.md_image_file} />
                     <p style={hintStyle}>
-                        Optional. JPG, PNG or WebP, up to 4 MB. If none is
-                        uploaded, the photo from the MD&apos;s Message page is
-                        used.
+                        Optional. JPG, PNG or WebP, up to 4 MB. Shown on the
+                        About page and the MD&apos;s Message page. If none is
+                        uploaded, the default photo is used.
                     </p>
                 </div>
+            </SectionCard>
+
+            <SectionCard title="MD's Message Page">
+                <p style={{ ...hintStyle, marginTop: 0, marginBottom: 12 }}>
+                    The MD&apos;s name, designation and photo above are also
+                    used on this page.
+                </p>
+                {text('md_message_heading', 'Page Heading')}
+                {text('md_message_greeting', 'Greeting')}
+                <Field
+                    label="Message"
+                    value={data.md_message_body ?? ''}
+                    onChange={(v) => update(['md_message_body'], v)}
+                    error={err.md_message_body}
+                    multiline
+                    rows={10}
+                    hint="Leave a blank line between paragraphs."
+                />
+                {text('md_message_signoff', 'Sign-off (e.g. Best regards,)')}
             </SectionCard>
 
             <SectionCard title="Our Values">
@@ -313,7 +401,10 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
 
 function HomeForm({ initial }: { initial: HomeAboutContent }) {
     const { data, setData, post, processing, errors } =
-        useForm<HomeAboutContent>({ ...initial });
+        useForm<HomeAboutContent>({
+            ...initial,
+            hero_headline: initial.hero_headline || DEFAULT_HOME_HERO_HEADLINE,
+        });
     const err = errors as Record<string, string>;
     const update = (path: Path, value: string) =>
         setData((prev) => setIn(prev, path, value));
@@ -340,6 +431,16 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
 
     return (
         <form onSubmit={submit}>
+            <SectionCard title="Hero">
+                <Field
+                    label="Headline"
+                    value={data.hero_headline ?? ''}
+                    onChange={(v) => update(['hero_headline'], v)}
+                    error={err.hero_headline}
+                    hint="The big text over the home page images (max 120 characters). Leave empty to use the default."
+                />
+            </SectionCard>
+
             <SectionCard title="About Section Header">
                 {text('heading', 'Heading')}
                 {text('intro', 'Intro', true)}

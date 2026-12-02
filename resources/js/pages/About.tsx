@@ -42,7 +42,7 @@ const About = ({ content, companyStats }: Props) => {
                 {/* Hero Section */}
                 <section
                     style={{
-                        backgroundImage: `url(${property3})`,
+                        backgroundImage: `url(${content?.hero_image_url || property3})`,
                         backgroundAttachment: 'fixed',
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
@@ -75,7 +75,7 @@ const About = ({ content, companyStats }: Props) => {
                                             key={item}
                                             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm"
                                         >
-                                            <BadgeCheck className="h-4 w-4 text-accent" />
+                                            <BadgeCheck className="h-4 w-4 text-sky-400" />
                                             {item}
                                         </li>
                                     ))}
@@ -207,7 +207,7 @@ const About = ({ content, companyStats }: Props) => {
                             </ScrollAnimation>
                             <ScrollAnimation delay={0.2}>
                                 <div className="relative">
-                                    <img src={collage6} alt="Alliance Builders Ltd. project" className="shadow-elegant-xl h-[500px] w-full rounded-2xl object-cover" />
+                                    <img src={content?.story_image_url || collage6} alt="Alliance Builders Ltd. project" className="shadow-elegant-xl h-[500px] w-full rounded-2xl object-cover" />
                                     <div className="animate-float bg-gradient-elegant shadow-elegant-lg absolute -bottom-2 -left-2 md:-bottom-4 md:-left-4 rounded-2xl p-8 text-primary-foreground">
                                         <div className="mb-2 text-5xl font-bold">{content?.years_value}</div>
                                         <div className="text-lg">{content?.years_label}</div>
@@ -236,7 +236,7 @@ const About = ({ content, companyStats }: Props) => {
                                     />
                                 </div>
                                 <div className="md:col-span-3">
-                                    <div className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">
+                                    <div className="mb-2 text-sm font-semibold uppercase tracking-wider text-sky-400">
                                         {content?.md_title}
                                     </div>
                                     {content?.md_name && (

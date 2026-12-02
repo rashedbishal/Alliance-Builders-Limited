@@ -4,7 +4,12 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import BlurText from '@/components/ui/shadcn-io/blur-text/index';
 import type {Carousel} from "@/types/Carousel";
+import { DEFAULT_HOME_HERO_HEADLINE, type HomeAboutContent } from '@/types/PageContent';
 import {CarouselImageUrl} from "@/utils/carousel/carouselImageUrl";
+
+/** One-time zoom-out on page load: each strip starts at this scale and eases out to 1, then stays. */
+const REST_ZOOM_FROM = 1.06;
+const REST_ZOOM_SECONDS = 16;
 
 interface ProjectItem {
     id: number;
@@ -15,9 +20,13 @@ interface ProjectItem {
 const HeroImageCollage = () => {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [isHovered, setIsHovered] = useState(false);
-    const { carousels = [], projects = [] } = usePage<{ carousels?: Carousel[]; projects?: ProjectItem[] }>().props;
+    const { carousels = [], projects = [], homeAbout } = usePage<{ carousels?: Carousel[]; projects?: ProjectItem[]; homeAbout?: Partial<HomeAboutContent> }>().props;
+    const headline = homeAbout?.hero_headline?.trim() || DEFAULT_HOME_HERO_HEADLINE;
 
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+    const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>({});
+    const markLoaded = (index: number) =>
+        setLoadedImages((prev) => (prev[index] ? prev : { ...prev, [index]: true }));
 
     useEffect(() => {
         const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -46,7 +55,7 @@ const HeroImageCollage = () => {
               >
                   <BlurText
                       className="text-blue-shadow text-3xl sm:text-5xl md:text-6xl font-bold text-white justify-center"
-                      text="Shape Your Dreams With Alliance Builders Ltd."
+                      text={headline}
                   />
               </motion.div>
           )}
@@ -91,30 +100,47 @@ const HeroImageCollage = () => {
                           }}
                       />
 
-                      {/* Image */}
-                      <motion.img
-                          src={CarouselImageUrl(carousel.image)}
-                          alt={carousel.property_name}
-                          className="h-full w-full object-cover"
-                          initial={false}
-                          animate={
-                              activeIndex === index
-                                  ? {
-                                        scale: 1.15,
-                                        rotate: [0, 2.5, 0],
-                                        filter: 'brightness(1.1) grayscale(0%)',
-                                    }
-                                  : {
-                                        scale: 1,
-                                        rotate: 0,
-                                        filter: 'brightness(0.75) grayscale(0.3)',
-                                    }
+                      {/* Image: one-time zoom-out, done in CSS (.hero-zoom-layer in app.css) so it runs on the
+                          compositor and stays smooth; starts once the image has loaded, hover never restarts it. */}
+                      <div
+                          className={loadedImages[index] ? 'hero-zoom-layer is-zooming h-full w-full' : 'hero-zoom-layer h-full w-full'}
+                          style={
+                              {
+                                  '--hero-zoom-from': REST_ZOOM_FROM,
+                                  '--hero-zoom-duration': `${REST_ZOOM_SECONDS}s`,
+                                  '--hero-zoom-delay': `${index * 0.25}s`,
+                              } as React.CSSProperties
                           }
-                          transition={{
-                              duration: 1.2,
-                              ease: 'easeOut',
-                          }}
-                      />
+                      >
+                          <motion.img
+                              src={CarouselImageUrl(carousel.image)}
+                              alt={carousel.property_name}
+                              className="h-full w-full object-cover"
+                              ref={(el) => {
+                                  // Image may already be complete (cache/SSR) before onLoad is attached.
+                                  if (el?.complete && el.naturalWidth) markLoaded(index);
+                              }}
+                              onLoad={() => markLoaded(index)}
+                              initial={false}
+                              animate={
+                                  activeIndex === index
+                                      ? {
+                                            scale: 1.15,
+                                            rotate: [0, 2.5, 0],
+                                            filter: 'brightness(1.1) grayscale(0%)',
+                                        }
+                                      : {
+                                            scale: 1,
+                                            rotate: 0,
+                                            filter: 'brightness(0.75) grayscale(0.3)',
+                                        }
+                              }
+                              transition={{
+                                  duration: 1.2,
+                                  ease: 'easeOut',
+                              }}
+                          />
+                      </div>
 
                       {/* Text Overlay */}
                       <div

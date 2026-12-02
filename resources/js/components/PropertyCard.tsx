@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import ScrollAnimation from '@/components/ScrollAnimation';
 import { Button } from "@/components/ui/button";
 import { useFavorites } from '@/hooks/useFavorites';
+import { cn } from '@/lib/utils';
 import type { ProjectThumb } from '@/types/ProjectThumb';
 import SavedAnimation from './SavedAnimation';
 
@@ -15,6 +16,8 @@ interface PropertyCardProps {
     isFavorite: boolean;
     toggleFavorite: () => void;
     showEyeButton?: boolean;
+    /** Smaller card below tablet width, for listings that show two cards per row on phones. */
+    compact?: boolean;
 }
 
 const SAMPLE_BUILDING_IMAGES = [
@@ -33,6 +36,7 @@ const PropertyCard = ({
     setHoveredCard,
     isFavorite,
     toggleFavorite,
+    compact = false,
 }: PropertyCardProps) => {
     const [showSaved, setShowSaved] = useState(false);
     const { SAVED_EVENT } = useFavorites();
@@ -72,7 +76,7 @@ const PropertyCard = ({
                     onMouseLeave={() => setHoveredCard(null)}
                 >
                     {/* Full Background Image Card */}
-                    <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
+                    <div className={cn('relative aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl transition-all duration-500', compact && 'max-md:rounded-xl')}>
 
                         {/* Glossy Glaze Effect */}
                         <div className="absolute -top-[200%] -left-[200%] w-[200px] h-[400%] bg-gradient-to-r from-white/0 via-white/10 via-white/20 via-white/30 via-white/40 via-white/50 via-white/60 via-white/50 via-white/40 via-white/30 via-white/20 via-white/10 to-white/0 rotate-45 pointer-events-none transition-all ease-in-out group-hover:top-full group-hover:left-full z-50" style={{ transitionDuration: '900ms' }}></div>
@@ -93,11 +97,11 @@ const PropertyCard = ({
                         <div className="absolute -top-1/2 -left-1/2 w-[200%] h-[200%] bg-gradient-to-b from-transparent via-transparent to-cyan-400/30 -rotate-45 pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-y-full transition-all duration-1000 ease-in-out"></div>
 
                         {/* Content Overlay */}
-                        <div className="relative z-10 h-full flex flex-col justify-between p-6">
+                        <div className={cn('relative z-10 h-full flex flex-col justify-between p-6', compact && 'max-md:p-3')}>
                             {/* Top Bar: Badges (Top-Left) & Fav Button (Top-Right) */}
                             <div className="flex justify-between items-start w-full">
                                 {/* Badges appearing from Top-Left */}
-                                <div className="opacity-0 group-hover:opacity-100 transform -translate-x-3 -translate-y-2 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-1000 ease-in-out">
+                                <div className={cn('opacity-0 group-hover:opacity-100 transform -translate-x-3 -translate-y-2 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-1000 ease-in-out', compact && 'max-md:hidden')}>
                                     {property.tags && property.tags.length > 0 && (
                                         <div className="flex flex-wrap gap-2">
                                             {property.tags.slice(0, 2).map((tag: any) => (
@@ -133,14 +137,16 @@ const PropertyCard = ({
                                                 e.stopPropagation();
                                                 toggleFavorite();
                                             }}
-                                            className="h-10 w-10 bg-black/70 border-2 border-white/50 text-white hover:bg-black/90 hover:border-white/80 backdrop-blur-md rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 hover:scale-110 active:scale-95 group/fav"
+                                            className={cn('h-10 w-10 bg-black/70 border-2 border-white/50 text-white hover:bg-black/90 hover:border-white/80 backdrop-blur-md rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 hover:scale-110 active:scale-95 group/fav', compact && 'max-md:h-8 max-md:w-8')}
                                         >
                                             <Heart
-                                                className={`h-5 w-5 transition-all duration-300 ${
+                                                className={cn(
+                                                    'h-5 w-5 transition-all duration-300',
+                                                    compact && 'max-md:h-4 max-md:w-4',
                                                     isFavorite
-                                                        ? "fill-red-500 text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.9)] scale-110"
-                                                        : "text-white"
-                                                }`}
+                                                        ? 'fill-red-500 text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.9)] scale-110'
+                                                        : 'text-white',
+                                                )}
                                             />
                                         </Button>
                                     </div>
@@ -150,17 +156,17 @@ const PropertyCard = ({
                             {/* Bottom Content */}
                             <div>
                                 <div>
-                                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-200 transition-colors duration-700 ease-in-out">
+                                    <h3 className={cn('text-xl font-bold text-white mb-2 group-hover:text-blue-200 transition-colors duration-700 ease-in-out', compact && 'max-md:mb-1 max-md:line-clamp-2 max-md:text-sm max-md:leading-snug')}>
                                         {property.name}
                                     </h3>
                                     <div className="flex items-center text-white/70">
-                                        <MapPin className="h-4 w-4 mr-2 text-blue-400" />
-                                        <span className="text-sm">{property.location.name}</span>
+                                        <MapPin className={cn('h-4 w-4 mr-2 text-blue-400', compact && 'max-md:mr-1 max-md:h-3 max-md:w-3 shrink-0')} />
+                                        <span className={cn('text-sm', compact && 'max-md:truncate max-md:text-xs')}>{property.location.name}</span>
                                     </div>
                                 </div>
 
                                 {/* Stats: always shown on mobile/tablet (no hover there); expand-on-hover on desktop */}
-                                <div className="grid grid-rows-[1fr] opacity-100 transition-all duration-1000 ease-in-out lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+                                <div className={cn('grid grid-rows-[1fr] opacity-100 transition-all duration-1000 ease-in-out lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100', compact && 'max-md:hidden')}>
                                     <div className="overflow-hidden space-y-4 pt-3">
                                         {/* Stats Grid - bright semi-transparent glass */}
                                         <div className="grid grid-cols-4 gap-2">

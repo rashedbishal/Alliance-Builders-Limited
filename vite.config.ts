@@ -35,6 +35,6 @@ export default defineConfig({
         // watch: {
         //     ignored: ['**/storage/framework/views/**'],
         // },
-        host: '192.168.0.113',
+        // host: '192.168.0.113',
     },
 });

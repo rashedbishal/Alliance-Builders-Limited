@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { motion, useScroll } from 'framer-motion';
+import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import {
     Bath,
     Bed,
@@ -18,7 +18,29 @@ import {
     ShieldCheck,
     FlameKindling,
     Wifi,
+    ArrowUpDown,
+    Armchair,
+    Baby,
+    Blinds,
+    Cctv,
+    ConciergeBell,
+    Droplets,
+    Dumbbell,
+    FireExtinguisher,
+    Flower2,
+    Footprints,
+    HandHeart,
+    Phone,
+    PlugZap,
+    Trees,
+    Tv,
+    UtensilsCrossed,
+    Zap,
     Calendar,
+    CookingPot,
+    Fence,
+    Sofa,
+    Warehouse,
     Video,
     Home,
 } from 'lucide-react';
@@ -52,6 +74,8 @@ const PropertyDetail = () => {
     const heroRef = useRef(null);
     const { isFavorite, toggleFavorite, SAVED_EVENT } = useFavorites();
     const [activeImage, setActiveImage] = useState(0);
+    // Slide direction for the hero image transition: 1 = next (from right), -1 = previous.
+    const [slideDirection, setSlideDirection] = useState(1);
     const [showSaved, setShowSaved] = useState(false);
 
     // Gallery State
@@ -68,14 +92,23 @@ const PropertyDetail = () => {
         projectDetails?.project_images?.map((img) => `/${img.image}`) ?? [];
     const primaryImage = images[0] ?? '/placeholder-property.jpg';
 
-    // Auto-advance the hero image on mobile, where it behaves as a carousel (no side thumbnails)
+    const showImage = (index: number, direction?: number) => {
+        if (images.length === 0) return;
+        const next = (index + images.length) % images.length;
+        setSlideDirection(direction ?? (next >= activeImage ? 1 : -1));
+        setActiveImage(next);
+    };
+
+    // Auto-advance the hero image on mobile, where it behaves as a carousel (no side thumbnails).
+    // Restarts whenever the image changes, so a swipe or tap gets a full 4s before the next slide.
     useEffect(() => {
         if (images.length <= 1) return;
-        const timer = setInterval(() => {
+        const timer = setTimeout(() => {
+            setSlideDirection(1);
             setActiveImage((prev) => (prev + 1) % images.length);
         }, 4000);
-        return () => clearInterval(timer);
-    }, [images.length]);
+        return () => clearTimeout(timer);
+    }, [images.length, activeImage]);
 
     useEffect(() => {
         const handleSaved = (event: Event) => {
@@ -102,13 +135,41 @@ const PropertyDetail = () => {
         });
     };
 
+    // First matching keyword wins, so more specific names come first.
+    // Facilities added later in the CMS fall back to a checkmark.
+    const FACILITY_ICONS: [string[], typeof CheckCircle2][] = [
+        [['wifi', 'wi-fi', 'internet'], Wifi],
+        [['fire'], FireExtinguisher],
+        [['pool', 'swim'], Waves],
+        [['cctv', 'camera'], Cctv],
+        [['security', 'guard', 'reception'], ShieldCheck],
+        [['lift', 'elevator'], ArrowUpDown],
+        [['gym', 'fitness'], Dumbbell],
+        [['generator'], Zap],
+        [['substation', 'electric'], PlugZap],
+        [['pump', 'water'], Droplets],
+        [['garden', 'park', 'green'], Trees],
+        [['sitting', 'lounge', 'seating'], Armchair],
+        [['kid', 'child', 'play'], Baby],
+        [['prayer', 'mosque'], HandHeart],
+        [['spa', 'massage'], Flower2],
+        [['dining', 'room service'], ConciergeBell],
+        [['restaurant', 'cafe', 'food'], UtensilsCrossed],
+        [['hall', 'community', 'convention'], Building2],
+        [['intercom', 'phone'], Phone],
+        [['tv', 'cable', 'satellite'], Tv],
+        [['walkway', 'jogging', 'track'], Footprints],
+        [['window', 'curtain', 'blind'], Blinds],
+        [['bbq', 'barbecue'], FlameKindling],
+    ];
+
     const getFacilityIcon = (name: string) => {
         const n = name.toLowerCase();
-        if (n.includes('wifi')) return Wifi;
-        if (n.includes('fire')) return FlameKindling;
-        if (n.includes('pool')) return Waves;
-        if (n.includes('security')) return ShieldCheck;
-        return CheckCircle2;
+        return (
+            FACILITY_ICONS.find(([keywords]) =>
+                keywords.some((k) => n.includes(k)),
+            )?.[1] ?? CheckCircle2
+        );
     };
 
     const unitSpecs = [
@@ -152,21 +213,7 @@ const PropertyDetail = () => {
         },
     ].filter((spec) => spec.value && spec.value !== '0');
 
-    // Flex-wrap fills each row greedily, so an odd total leaves a sparse
-    // last row (e.g. 5 + 1). Instead, split into as few rows as fit within
-    // MAX_PER_ROW, then spread the cards evenly across those rows (e.g. 6
-    // cards become 3 + 3, not 5 + 1) and render each row as its own
-    // centered flex container.
     const facilities = projectDetails.facilities ?? [];
-    const MAX_PER_ROW = 5;
-    const facilityRowCount = Math.max(
-        1,
-        Math.ceil(facilities.length / MAX_PER_ROW),
-    );
-    const facilitiesPerRow = Math.ceil(facilities.length / facilityRowCount);
-    const facilityRows = Array.from({ length: facilityRowCount }, (_, i) =>
-        facilities.slice(i * facilitiesPerRow, (i + 1) * facilitiesPerRow),
-    );
 
     const totalImages = images.length;
     const progress =
@@ -215,7 +262,7 @@ const PropertyDetail = () => {
                                                 key={index}
                                                 type="button"
                                                 onClick={() =>
-                                                    setActiveImage(index)
+                                                    showImage(index)
                                                 }
                                                 className={`relative h-full max-h-full min-h-0 w-full overflow-hidden rounded-2xl border transition-all duration-300 ${
                                                     activeImage === index
@@ -237,23 +284,86 @@ const PropertyDetail = () => {
                                     })}
                                 </div>
 
-                                <div className="relative h-[calc(100dvh-9.5rem)] w-full overflow-hidden rounded-3xl border border-cyan-200/15 bg-gradient-to-br from-cyan-400/10 via-slate-900/60 to-slate-950/80 md:h-[calc(100dvh-9.5rem)] lg:h-[min(calc(100dvh-9.5rem),540px)]">
-                                    <motion.div
-                                        className="relative h-full w-full overflow-hidden"
-                                        initial={{ scale: 1.02, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                        transition={{ duration: 0.6 }}
-                                        key={activeImage}
+                                <div className="relative h-[55svh] max-h-[620px] min-h-[300px] w-full overflow-hidden rounded-3xl border border-cyan-200/15 bg-gradient-to-br from-cyan-400/10 via-slate-900/60 to-slate-950/80 lg:h-[min(calc(100dvh-9.5rem),540px)] lg:max-h-none lg:min-h-0">
+                                    {/* Slides in from the swipe direction; drag left/right to change photo */}
+                                    <AnimatePresence
+                                        initial={false}
+                                        custom={slideDirection}
                                     >
-                                        {images[activeImage] && (
-                                            <img
-                                                src={images[activeImage]}
-                                                alt={projectDetails.name}
-                                                className="h-full w-full object-cover object-center"
-                                            />
-                                        )}
-                                        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(2_6_23/0.9)_0%,rgb(2_6_23/0.65)_16%,rgb(2_6_23/0.25)_32%,transparent_52%)]" />
-                                    </motion.div>
+                                        <motion.div
+                                            key={activeImage}
+                                            custom={slideDirection}
+                                            variants={{
+                                                enter: (d: number) => ({
+                                                    x: `${d * 18}%`,
+                                                    opacity: 0,
+                                                    scale: 1.06,
+                                                }),
+                                                center: {
+                                                    x: 0,
+                                                    opacity: 1,
+                                                    scale: 1,
+                                                },
+                                                exit: (d: number) => ({
+                                                    x: `${d * -12}%`,
+                                                    opacity: 0,
+                                                    scale: 1,
+                                                }),
+                                            }}
+                                            initial="enter"
+                                            animate="center"
+                                            exit="exit"
+                                            transition={{
+                                                duration: 0.7,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
+                                            drag={images.length > 1 ? 'x' : false}
+                                            dragConstraints={{ left: 0, right: 0 }}
+                                            dragElastic={0.25}
+                                            onDragEnd={(_, info) => {
+                                                if (info.offset.x < -50 || info.velocity.x < -400) {
+                                                    showImage(activeImage + 1, 1);
+                                                } else if (info.offset.x > 50 || info.velocity.x > 400) {
+                                                    showImage(activeImage - 1, -1);
+                                                }
+                                            }}
+                                            style={{ touchAction: 'pan-y' }}
+                                            className="absolute inset-0 h-full w-full cursor-grab overflow-hidden active:cursor-grabbing lg:cursor-default"
+                                        >
+                                            {images[activeImage] && (
+                                                <img
+                                                    src={images[activeImage]}
+                                                    alt={projectDetails.name}
+                                                    draggable={false}
+                                                    className="h-full w-full object-cover object-center select-none"
+                                                />
+                                            )}
+                                            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(2_6_23/0.9)_0%,rgb(2_6_23/0.65)_16%,rgb(2_6_23/0.25)_32%,transparent_52%)]" />
+                                        </motion.div>
+                                    </AnimatePresence>
+
+                                    {/* Photo counter (phones/tablets) */}
+                                    {images.length > 1 && (
+                                        <div className="absolute top-5 left-5 z-20 flex items-center gap-1 rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md lg:hidden">
+                                            <span className="relative inline-flex h-4 w-3 justify-center overflow-hidden tabular-nums">
+                                                <AnimatePresence
+                                                    initial={false}
+                                                    mode="popLayout"
+                                                >
+                                                    <motion.span
+                                                        key={activeImage}
+                                                        initial={{ y: 12, opacity: 0 }}
+                                                        animate={{ y: 0, opacity: 1 }}
+                                                        exit={{ y: -12, opacity: 0 }}
+                                                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                                    >
+                                                        {activeImage + 1}
+                                                    </motion.span>
+                                                </AnimatePresence>
+                                            </span>
+                                            <span className="text-white/60">/ {images.length}</span>
+                                        </div>
+                                    )}
 
                                     <motion.button
                                         type="button"
@@ -292,13 +402,13 @@ const PropertyDetail = () => {
                                     </motion.button>
 
                                     {images.length > 1 && (
-                                        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 lg:hidden">
+                                        <div className="absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-[4.5rem] lg:hidden">
                                             {images.map((_, index) => (
                                                 <button
                                                     key={index}
                                                     type="button"
                                                     onClick={() =>
-                                                        setActiveImage(index)
+                                                        showImage(index)
                                                     }
                                                     aria-label={`Go to image ${index + 1}`}
                                                     className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -317,7 +427,7 @@ const PropertyDetail = () => {
                                         <div className="absolute top-0 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
                                     </div>
 
-                                    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 px-6 pt-20 pb-6 md:px-10 md:pb-8">
+                                    <div className="absolute inset-x-0 bottom-0 z-10 hidden flex-col gap-3 px-6 pt-20 pb-6 md:px-10 md:pb-8 lg:flex">
                                         <Badge className="w-fit bg-gradient-to-r from-cyan-300 to-sky-400 px-4 py-1.5 text-sm font-semibold text-slate-950">
                                             {projectDetails.handover_date &&
                                             new Date(
@@ -341,6 +451,120 @@ const PropertyDetail = () => {
                                         </div>
                                     </div>
                                 </div>
+
+                                {/* Phones/tablets: details on a glass card overlapping the photo's bottom edge, always readable */}
+                                <motion.div
+                                    initial="hidden"
+                                    animate="show"
+                                    variants={{
+                                        hidden: { opacity: 0, y: 48 },
+                                        show: {
+                                            opacity: 1,
+                                            y: 0,
+                                            transition: {
+                                                duration: 0.8,
+                                                ease: [0.22, 1, 0.36, 1],
+                                                delay: 0.25,
+                                                when: 'beforeChildren',
+                                                staggerChildren: 0.09,
+                                            },
+                                        },
+                                    }}
+                                    className="relative z-20 mx-3 -mt-16 rounded-3xl border border-white/10 bg-slate-900/85 p-5 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:mx-6 sm:p-7 lg:hidden"
+                                >
+                                    {(() => {
+                                        const item = {
+                                            hidden: { opacity: 0, y: 14 },
+                                            show: {
+                                                opacity: 1,
+                                                y: 0,
+                                                transition: {
+                                                    duration: 0.55,
+                                                    ease: [0.22, 1, 0.36, 1] as const,
+                                                },
+                                            },
+                                        };
+                                        const isReady =
+                                            !!projectDetails.handover_date &&
+                                            new Date(projectDetails.handover_date) <= new Date();
+                                        const facts = [
+                                            {
+                                                icon: Bed,
+                                                value: projectDetails.details?.bedroom,
+                                                label: 'Beds',
+                                            },
+                                            {
+                                                icon: Ruler,
+                                                value: projectDetails.details?.apartment_size,
+                                                label: 'Sq Ft',
+                                            },
+                                            {
+                                                icon: Calendar,
+                                                value: projectDetails.handover_date
+                                                    ? formatDate(projectDetails.handover_date)
+                                                    : null,
+                                                label: 'Handover',
+                                            },
+                                        ].filter((f) => f.value && f.value !== '0');
+
+                                        return (
+                                            <>
+                                                <motion.div variants={item}>
+                                                    <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 to-sky-400 px-3.5 py-1 text-xs font-semibold text-slate-950 sm:text-sm">
+                                                        <span className="relative flex h-2 w-2">
+                                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-slate-950/60" />
+                                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-slate-950" />
+                                                        </span>
+                                                        {isReady ? 'Ready to Move' : 'Under Construction'}
+                                                    </span>
+                                                </motion.div>
+
+                                                <motion.h1
+                                                    variants={item}
+                                                    className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-white sm:text-3xl"
+                                                >
+                                                    {projectDetails.name}
+                                                </motion.h1>
+
+                                                <motion.div
+                                                    variants={item}
+                                                    className="mt-2 flex items-start text-sm leading-snug text-slate-300"
+                                                >
+                                                    <MapPin className="mt-0.5 mr-2 h-4 w-4 flex-shrink-0 text-sky-300" />
+                                                    <span>
+                                                        {projectDetails.address ??
+                                                            'Address to be announced'}
+                                                    </span>
+                                                </motion.div>
+
+                                                {facts.length > 0 && (
+                                                    <motion.div
+                                                        variants={item}
+                                                        className="mt-5 grid divide-x divide-white/10 border-t border-white/10 pt-4"
+                                                        style={{
+                                                            gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))`,
+                                                        }}
+                                                    >
+                                                        {facts.map((fact) => (
+                                                            <div
+                                                                key={fact.label}
+                                                                className="flex flex-col items-center gap-1 px-2 text-center"
+                                                            >
+                                                                <fact.icon className="h-4 w-4 text-sky-300" />
+                                                                <span className="w-full truncate text-sm font-semibold text-white sm:text-base">
+                                                                    {fact.value}
+                                                                </span>
+                                                                <span className="text-[11px] tracking-wide text-white/50 uppercase">
+                                                                    {fact.label}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </motion.div>
+                                                )}
+                                            </>
+                                        );
+                                    })()}
+                                </motion.div>
                             </div>
                         </ScrollAnimation>
                     </section>
@@ -349,14 +573,14 @@ const PropertyDetail = () => {
                     <section className="border-b border-white/5 py-16 sm:py-20 lg:py-24">
                         <div className="container mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-8">
                             <div className="lg:col-span-5">
-                                <span className="text-xs font-bold tracking-[0.3em] text-primary uppercase">
+                                <span className="text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">
                                     Project Overview
                                 </span>
                                 <h2 className="mt-4 mb-6 text-2xl leading-tight font-light sm:text-3xl lg:text-4xl">
                                     {projectDetails.description}
                                 </h2>
                                 <div className="flex items-center gap-3 text-sm text-white/60">
-                                    <Home className="h-4 w-4 text-primary" />
+                                    <Home className="h-4 w-4 text-sky-400" />
                                     <span>
                                         Project ID: {projectDetails.project_id}
                                     </span>
@@ -419,11 +643,11 @@ const PropertyDetail = () => {
                         </div>
                     </section>
 
-                    {/* 3. AMENITIES: Interactive Grid with Spinning Icons */}
+                    {/* 3. AMENITIES: uniform tile grid with spinning icons */}
                     <section className="bg-sidebar py-16 sm:py-20 lg:py-24">
                         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <div className="mb-10 text-center sm:mb-16">
-                                <span className="text-xs font-bold tracking-[0.3em] text-primary uppercase">
+                                <span className="text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">
                                     Features
                                 </span>
                                 <h2 className="mt-3 font-serif text-3xl font-light text-white sm:text-4xl lg:text-5xl">
@@ -435,48 +659,45 @@ const PropertyDetail = () => {
                                 </p>
                             </div>
 
-                            <div className="mx-auto flex flex-col items-center gap-4 sm:gap-6">
-                                {facilityRows.map((row, rowIndex) => (
-                                    <div
-                                        key={rowIndex}
-                                        className="flex w-full flex-wrap justify-center gap-4 sm:gap-6"
-                                    >
-                                        {row.map((f) => {
-                                            const Icon = getFacilityIcon(
-                                                f.name,
-                                            );
-                                            return (
-                                                <ScrollAnimation key={f.id}>
-                                                    <motion.div
-                                                        whileHover={{ y: -5 }}
-                                                        className="group relative flex max-w-[280px] min-w-[140px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-all duration-500 hover:border-primary/30 sm:min-w-[200px] sm:rounded-[2rem] sm:p-8"
-                                                    >
-                                                        {/* The Spinning Icon Container */}
-                                                        <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 transition-all duration-700 ease-in-out group-hover:rotate-[360deg] group-hover:bg-primary sm:mb-6 sm:h-16 sm:w-16">
-                                                            <Icon className="h-6 w-6 text-primary-foreground transition-colors duration-500 group-hover:text-black sm:h-8 sm:w-8" />
-                                                        </div>
-
-                                                        <span className="relative z-10 text-center text-sm font-medium text-white/70 transition-colors group-hover:text-white sm:text-lg">
-                                                            {f.name}
-                                                        </span>
-
-                                                        {/* Subtle background glow on hover */}
-                                                        <div className="absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                                                    </motion.div>
-                                                </ScrollAnimation>
-                                            );
-                                        })}
-                                    </div>
-                                ))}
-                            </div>
+                            {/* Uniform tile grid: every tile is the same size whatever the name's length
+                                (fixed columns + fixed height, long names clamp to 2 lines). */}
+                            <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                                {facilities.map((f, i) => {
+                                    const Icon = getFacilityIcon(f.name);
+                                    return (
+                                        <li key={f.id}>
+                                            <ScrollAnimation
+                                                className="h-full"
+                                                delay={Math.min(i, 12) * 0.03}
+                                                yOffset={12}
+                                            >
+                                                <div
+                                                    title={f.name}
+                                                    className="group relative flex h-16 items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] px-3 transition-all duration-500 hover:-translate-y-1 hover:border-primary/40 hover:bg-white/[0.06] sm:h-20 sm:gap-4 sm:rounded-2xl sm:px-5"
+                                                >
+                                                    <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 transition-all duration-700 ease-in-out group-hover:rotate-[360deg] group-hover:bg-primary sm:h-11 sm:w-11 sm:rounded-xl">
+                                                        <Icon className="h-4 w-4 text-primary-foreground transition-colors duration-500 group-hover:text-black sm:h-5 sm:w-5" />
+                                                    </div>
+                                                    <span className="relative z-10 line-clamp-2 min-w-0 text-xs leading-snug font-medium text-white/75 transition-colors group-hover:text-white sm:text-sm lg:text-base">
+                                                        {f.name}
+                                                    </span>
+                                                    {/* Subtle background glow on hover */}
+                                                    <div className="pointer-events-none absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                                                </div>
+                                            </ScrollAnimation>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         </div>
                     </section>
 
                     {/* 4. INTERNAL SPECIFICATIONS (50/50 SPLIT) */}
-                    <section className="overflow-hidden border-t border-white/5 bg-black py-16 sm:py-20 lg:py-24">
+                    <section className="overflow-hidden border-t border-white/5 bg-black py-14 sm:py-20 lg:py-24">
                         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <div className="grid grid-cols-1 items-start gap-16 sm:gap-20 lg:grid-cols-2 lg:gap-24">
-                                <div className="h-fit pb-24 sm:pb-32 lg:sticky lg:top-24 lg:pb-40">
+                                {/* Photo collage: desktop only (on phones it repeated the hero photos and pushed the specs ~1.5 screens down) */}
+                                <div className="hidden h-fit pb-24 sm:pb-32 lg:sticky lg:top-24 lg:block lg:pb-40">
                                     <div className="relative flex flex-col gap-6 pr-4 sm:pr-8 lg:pr-12">
                                         <motion.div
                                             initial={{ x: -50, opacity: 0 }}
@@ -514,21 +735,165 @@ const PropertyDetail = () => {
                                 <div>
                                     <h2 className="mb-8 font-serif text-3xl leading-tight font-light tracking-tight sm:mb-12 sm:text-5xl lg:mb-16 lg:text-6xl">
                                         Unit <br />
-                                        <span className="text-primary italic">
+                                        <span className="text-sky-400 italic">
                                             Specifications
                                         </span>
                                     </h2>
-                                    <div className="divide-y divide-white/10">
+
+                                    {/* Phones/tablets: Airbnb-style "unit at a glance": a summary line of the key
+                                        rooms, then plain rows (icon + label, value on the right) with thin dividers. */}
+                                    {(() => {
+                                        const MOBILE_SPEC_ICONS: Record<string, typeof Bed> = {
+                                            Bedroom: Bed,
+                                            Bathroom: Bath,
+                                            Balcony: Fence,
+                                            Kitchen: CookingPot,
+                                            'Living & Dining': Sofa,
+                                            'Parking Slots': Car,
+                                            'Garage No.': Warehouse,
+                                            'Garage Size': Ruler,
+                                        };
+                                        const SUMMARY: Record<string, [string, string]> = {
+                                            Bedroom: ['bedroom', 'bedrooms'],
+                                            Bathroom: ['bath', 'baths'],
+                                            Balcony: ['balcony', 'balconies'],
+                                        };
+                                        const isCount = (v: unknown) =>
+                                            /^\d+$/.test(String(v).trim());
+                                        const summary = unitSpecs.filter(
+                                            (spec) => SUMMARY[spec.label] && isCount(spec.value),
+                                        );
+                                        const rows = unitSpecs.filter(
+                                            (spec) => !summary.includes(spec),
+                                        );
+                                        const displayValue = (v: unknown) => {
+                                            const text = String(v).trim();
+                                            if (/^yes$/i.test(text)) return 'Included';
+                                            if (/^no$/i.test(text)) return 'Not included';
+                                            return text;
+                                        };
+                                        const ease = [0.22, 1, 0.36, 1] as const;
+
+                                        return (
+                                            <div className="lg:hidden">
+                                                {summary.length > 0 && (
+                                                    <motion.p
+                                                        initial="hidden"
+                                                        whileInView="show"
+                                                        viewport={{ once: true, amount: 0.6 }}
+                                                        variants={{
+                                                            hidden: {},
+                                                            show: { transition: { staggerChildren: 0.18 } },
+                                                        }}
+                                                        className="flex flex-wrap items-center gap-x-2 gap-y-2 text-lg text-white sm:text-xl"
+                                                    >
+                                                        {summary.map((spec, i) => {
+                                                            const Icon = MOBILE_SPEC_ICONS[spec.label] ?? spec.icon;
+                                                            const n = Number(spec.value);
+                                                            const [one, many] = SUMMARY[spec.label];
+                                                            return (
+                                                                <motion.span
+                                                                    key={spec.label}
+                                                                    variants={{
+                                                                        hidden: { opacity: 0, y: 8, filter: 'blur(6px)' },
+                                                                        show: {
+                                                                            opacity: 1,
+                                                                            y: 0,
+                                                                            filter: 'blur(0px)',
+                                                                            transition: { duration: 0.5, ease },
+                                                                        },
+                                                                    }}
+                                                                    className="inline-flex items-center gap-2"
+                                                                >
+                                                                    {i > 0 && (
+                                                                        <span className="text-white/30" aria-hidden>
+                                                                            ·
+                                                                        </span>
+                                                                    )}
+                                                                    <Icon className="h-5 w-5 text-sky-400" />
+                                                                    <span>
+                                                                        <span className="font-semibold">{n}</span>{' '}
+                                                                        <span className="text-white/70">
+                                                                            {n === 1 ? one : many}
+                                                                        </span>
+                                                                    </span>
+                                                                </motion.span>
+                                                            );
+                                                        })}
+                                                    </motion.p>
+                                                )}
+
+                                                {rows.length > 0 && (
+                                                    <motion.ul
+                                                        initial="hidden"
+                                                        whileInView="show"
+                                                        viewport={{ once: true, amount: 0.2 }}
+                                                        variants={{
+                                                            hidden: {},
+                                                            show: {
+                                                                transition: {
+                                                                    staggerChildren: 0.08,
+                                                                    delayChildren: summary.length ? 0.35 : 0,
+                                                                },
+                                                            },
+                                                        }}
+                                                        className={
+                                                            summary.length > 0
+                                                                ? 'mt-6 divide-y divide-white/10 border-t border-white/10'
+                                                                : 'divide-y divide-white/10 border-t border-white/10'
+                                                        }
+                                                    >
+                                                        {rows.map((spec) => {
+                                                            const Icon = MOBILE_SPEC_ICONS[spec.label] ?? spec.icon;
+                                                            const value = displayValue(spec.value);
+                                                            const muted = value === 'Not included';
+                                                            return (
+                                                                <motion.li
+                                                                    key={spec.label}
+                                                                    variants={{
+                                                                        hidden: { opacity: 0, x: -20 },
+                                                                        show: {
+                                                                            opacity: 1,
+                                                                            x: 0,
+                                                                            transition: { duration: 0.5, ease },
+                                                                        },
+                                                                    }}
+                                                                    className="flex items-center justify-between gap-4 py-4"
+                                                                >
+                                                                    <span className="flex min-w-0 items-center gap-3 text-base text-white/85">
+                                                                        <Icon className="h-5 w-5 shrink-0 text-white/60" />
+                                                                        <span className="truncate">{spec.label}</span>
+                                                                    </span>
+                                                                    <span
+                                                                        className={
+                                                                            muted
+                                                                                ? 'shrink-0 text-right text-sm text-white/40'
+                                                                                : 'shrink-0 text-right text-sm font-semibold text-white'
+                                                                        }
+                                                                    >
+                                                                        {value}
+                                                                    </span>
+                                                                </motion.li>
+                                                            );
+                                                        })}
+                                                    </motion.ul>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
+
+                                    {/* Desktop: original numbered list */}
+                                    <div className="hidden divide-y divide-white/10 lg:block">
                                         {unitSpecs.map((spec, i) => (
                                             <ScrollAnimation key={i}>
                                                 <div className="group relative flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-4 sm:flex-nowrap sm:py-5">
                                                     <div className="flex min-w-0 items-center gap-3 sm:gap-6 lg:gap-8">
                                                         <div className="flex flex-shrink-0 flex-col items-start gap-1">
-                                                            <span className="font-mono text-[10px] text-primary">
+                                                            <span className="font-mono text-[10px] text-sky-400">
                                                                 0{i + 1}
                                                             </span>
                                                             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/5 bg-primary/10 transition-colors duration-500 group-hover:bg-primary/10 sm:h-10 sm:w-10 sm:bg-primary/10">
-                                                                <spec.icon className="h-4 w-4 text-primary transition-all duration-500 group-hover:text-primary sm:h-5 sm:w-5" />
+                                                                <spec.icon className="h-4 w-4 text-sky-400 transition-all duration-500 group-hover:text-sky-400 sm:h-5 sm:w-5" />
                                                             </div>
                                                         </div>
                                                         <h3 className="min-w-0 text-base leading-snug font-light text-white transition-colors group-hover:text-white sm:text-lg lg:text-xl">
@@ -563,7 +928,7 @@ const PropertyDetail = () => {
                     {/* 5. THE DRASTIC GALLERY (REDUCED HEIGHT & FLOATING ARROWS) */}
                     <section className="overflow-hidden bg-[#050505] py-20">
                         <div className="container mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
-                            <span className="text-[10px] font-bold tracking-[0.5em] text-primary uppercase">
+                            <span className="text-[10px] font-bold tracking-[0.5em] text-sky-400 uppercase">
                                 Visual Portfolio
                             </span>
                             <h2 className="mt-2 font-serif text-3xl font-light text-white italic sm:text-4xl">
@@ -764,12 +1129,12 @@ const PropertyDetail = () => {
                         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             {/* Section Title - Above the Video */}
                             <div className="mb-8 sm:mb-12">
-                                <span className="mb-3 block text-[10px] font-bold tracking-[0.5em] text-primary uppercase">
+                                <span className="mb-3 block text-[10px] font-bold tracking-[0.5em] text-sky-400 uppercase">
                                     Cinematic Experience
                                 </span>
                                 <h2 className="font-serif text-3xl font-light tracking-tighter text-white italic sm:text-5xl md:text-6xl">
                                     Virtual{' '}
-                                    <span className="inline-block font-sans text-2xl font-bold tracking-widest text-primary/80 uppercase not-italic sm:ml-2 sm:text-4xl md:text-5xl">
+                                    <span className="inline-block font-sans text-2xl font-bold tracking-widest text-sky-400/80 uppercase not-italic sm:ml-2 sm:text-4xl md:text-5xl">
                                         Walkthrough
                                     </span>
                                 </h2>
@@ -807,18 +1172,18 @@ const PropertyDetail = () => {
                         <div className="container mx-auto mb-8 max-w-7xl px-4 sm:mb-12 sm:px-6 lg:px-8">
                             <div className="flex flex-col justify-between gap-4 border-l-2 border-primary pl-4 sm:pl-8 md:flex-row md:items-end">
                                 <div>
-                                    <span className="text-[10px] font-bold tracking-[0.3em] text-primary uppercase sm:tracking-[0.5em]">
+                                    <span className="text-[10px] font-bold tracking-[0.3em] text-sky-400 uppercase sm:tracking-[0.5em]">
                                         Strategic Context
                                     </span>
                                     <h2 className="mt-2 font-serif text-3xl font-light tracking-tight text-white sm:text-4xl lg:text-5xl">
                                         The{' '}
-                                        <span className="text-primary italic">
+                                        <span className="text-sky-400 italic">
                                             Neighborhood
                                         </span>
                                     </h2>
                                 </div>
                                 <div className="flex items-center gap-3 pb-1 font-mono text-[10px] tracking-[0.3em] text-white/40 uppercase">
-                                    <MapPin className="h-4 w-4 flex-shrink-0 text-primary/60" />
+                                    <MapPin className="h-4 w-4 flex-shrink-0 text-sky-400/60" />
                                     <span className="truncate">
                                         {projectDetails.address}
                                     </span>

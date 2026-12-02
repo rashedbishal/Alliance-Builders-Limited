@@ -112,7 +112,7 @@ const AboutSection = () => {
           <ScrollAnimation className="mb-20 grid grid-cols-2 gap-4 rounded-2xl bg-black/85 p-6 shadow-elegant-xl backdrop-blur-lg md:grid-cols-4 md:p-8">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col items-center text-center">
-                <stat.icon className="mb-3 h-7 w-7 text-accent" />
+                <stat.icon className="mb-3 h-7 w-7 text-sky-400" />
                 <div className="text-3xl font-bold text-white md:text-4xl">{stat.value}</div>
                 <div className="mt-1 text-sm text-white/70 md:text-base">{stat.label}</div>
               </div>

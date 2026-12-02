@@ -23,7 +23,8 @@ class PageController extends Controller
     public function home()
     {
         $carousels = Carousel::with('project:id,name,slug')->select('id', 'property_name', 'description', 'image', 'project_id')->get();
-        $locations = Location::select('id', 'name')->get();
+        // Home search: only districts that have at least one property.
+        $locations = Location::select('id', 'name')->has('projects')->orderBy('name')->get();
         $projectTypes = ProjectType::select('id', 'name')->get();
         $tags = Tag::select('id', 'name')->get();
         $projects = Project::with('projectType', 'tags', 'details', 'image', 'location')->where('isFeatured', true)->where('project_type_id', '!=', 4)->select('id', 'name', 'address', 'floors', 'size', 'project_id', 'project_type_id', 'location_id', 'slug')->get();
@@ -35,9 +36,11 @@ class PageController extends Controller
     public function about()
     {
         $content = PageContent::get('about_page');
-        $content['md_image_url'] = ! empty($content['md_image'])
-            ? asset('storage/about/'.$content['md_image'])
-            : null;
+        foreach (PageContent::ABOUT_IMAGES as $field => $prefix) {
+            $content[$field.'_url'] = ! empty($content[$field])
+                ? asset('storage/about/'.$content[$field])
+                : null;
+        }
 
         return Inertia::render('About', [
             'content' => $content,
@@ -69,8 +72,20 @@ class PageController extends Controller
 
     public function managingDirector()
     {
+        $content = PageContent::get('about_page');
+
+        // Name, designation and photo are shared with the About page's Management card;
+        // empty values fall back to the page's built-in defaults on the front end.
         return Inertia::render('ManagingDirector', [
-            'mdName' => PageContent::get('about_page')['md_name'] ?? '',
+            'mdName' => $content['md_name'] ?? '',
+            'md' => [
+                'title' => $content['md_title'] ?? '',
+                'image_url' => ! empty($content['md_image']) ? asset('storage/about/'.$content['md_image']) : null,
+                'heading' => $content['md_message_heading'] ?? '',
+                'greeting' => $content['md_message_greeting'] ?? '',
+                'body' => $content['md_message_body'] ?? '',
+                'signoff' => $content['md_message_signoff'] ?? '',
+            ],
         ]);
     }
 

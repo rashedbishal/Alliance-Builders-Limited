@@ -432,10 +432,11 @@ const Properties = () => {
 
                                 <TabsContent value="all" className="space-y-6">
                                     {filteredProperties.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-8 lg:grid-cols-3">
                                             {filteredProperties.map(
                                                 (property, index) => (
                                                     <PropertyCard
+                                                        compact
                                                         key={property.id}
                                                         property={property}
                                                         index={index}
@@ -472,10 +473,11 @@ const Properties = () => {
                                     className="space-y-6"
                                 >
                                     {filteredProperties.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-8 lg:grid-cols-3">
                                             {filteredProperties.map(
                                                 (property, index) => (
                                                     <PropertyCard
+                                                        compact
                                                         key={property.id}
                                                         property={property}
                                                         index={index}
@@ -512,10 +514,11 @@ const Properties = () => {
                                     className="space-y-6"
                                 >
                                     {filteredProperties.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-8 lg:grid-cols-3">
                                             {filteredProperties.map(
                                                 (property, index) => (
                                                     <PropertyCard
+                                                        compact
                                                         key={property.id}
                                                         property={property}
                                                         index={index}
@@ -552,10 +555,11 @@ const Properties = () => {
                                     className="space-y-6"
                                 >
                                     {filteredProperties.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-8 lg:grid-cols-3">
                                             {filteredProperties.map(
                                                 (property, index) => (
                                                     <PropertyCard
+                                                        compact
                                                         key={property.id}
                                                         property={property}
                                                         index={index}
@@ -592,10 +596,11 @@ const Properties = () => {
                                     className="space-y-6"
                                 >
                                     {filteredProperties.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-8 lg:grid-cols-3">
                                             {filteredProperties.map(
                                                 (property, index) => (
                                                     <PropertyCard
+                                                        compact
                                                         key={property.id}
                                                         property={property}
                                                         index={index}

@@ -85,7 +85,7 @@ const SurroundingsSection = ({
                                 viewport={{ once: true }}
                                 className="absolute right-4 bottom-2 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-2 shadow-lg backdrop-blur-md sm:right-6"
                             >
-                                <MapPin className="h-3.5 w-3.5 text-primary" />
+                                <MapPin className="h-3.5 w-3.5 text-sky-400" />
                                 <span className="text-xs font-medium tracking-wide text-white/90">
                                     {project.location?.name ?? 'The Area'}
                                 </span>

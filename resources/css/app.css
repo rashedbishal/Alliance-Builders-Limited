@@ -333,3 +333,32 @@
 .animate-scale-in.animate-blur-in {
     animation: scale-in 0.4s ease-out forwards, blur-in 0.7s ease-out forwards;
 }
+
+/* Home hero: one-time zoom-out per strip, run by the compositor (not JS) so it stays smooth while the page boots. */
+.hero-zoom-layer {
+    transform: scale(var(--hero-zoom-from, 1.06)) translateZ(0);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.hero-zoom-layer.is-zooming {
+    animation: hero-zoom-out var(--hero-zoom-duration, 16s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--hero-zoom-delay, 0s) both;
+}
+
+@keyframes hero-zoom-out {
+    from {
+        transform: scale(var(--hero-zoom-from, 1.06)) translateZ(0);
+    }
+    to {
+        transform: scale(1) translateZ(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-zoom-layer,
+    .hero-zoom-layer.is-zooming {
+        animation: none;
+        transform: none;
+    }
+}

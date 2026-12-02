@@ -14,8 +14,9 @@ export default function ImmersiveChatTrigger({ onClick, isOpen }: ImmersiveChatT
     const controls = useAnimation();
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Auto-show tooltip after 3 seconds on first load
+    // Auto-show tooltip after 3 seconds on first load (not on phones, where it would cover page content)
     useEffect(() => {
+        if (window.matchMedia('(max-width: 767px)').matches) return;
         const timer = setTimeout(() => {
             if (!hasInteracted) {
                 setShowTooltip(true);

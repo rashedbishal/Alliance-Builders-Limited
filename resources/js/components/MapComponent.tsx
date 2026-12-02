@@ -76,7 +76,7 @@ const MapComponent = ({ width = '100%', height = '100%', src, locationName = 'Pr
                     >
                         <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-black/60 px-8 py-6 backdrop-blur-md">
                             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10">
-                                <MapPin className="h-5 w-5 text-primary" />
+                                <MapPin className="h-5 w-5 text-sky-400" />
                             </div>
                             <span className="text-sm font-medium text-white/80">Click to explore map</span>
                         </div>
@@ -88,7 +88,7 @@ const MapComponent = ({ width = '100%', height = '100%', src, locationName = 'Pr
             {hasError && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-950/50 to-slate-950/80 backdrop-blur-sm">
                     <div className="text-center">
-                        <MapPin className="mx-auto mb-3 h-8 w-8 text-primary/50" />
+                        <MapPin className="mx-auto mb-3 h-8 w-8 text-sky-400/50" />
                         <h3 className="text-sm font-medium text-white/80">Map unavailable</h3>
                         <p className="mt-1 text-xs text-white/50">Open in Google Maps for full details</p>
                     </div>
@@ -107,7 +107,7 @@ const MapComponent = ({ width = '100%', height = '100%', src, locationName = 'Pr
                 <div className="rounded-xl border border-white/10 bg-[#0a0a0a]/90 p-4 shadow-2xl backdrop-blur-md">
                     <div className="flex items-start gap-3">
                         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/20">
-                            <MapPin className="h-4 w-4 text-primary" />
+                            <MapPin className="h-4 w-4 text-sky-400" />
                         </div>
                         <div className="min-w-0">
                             <h4 className="text-sm font-medium text-white">{locationName}</h4>

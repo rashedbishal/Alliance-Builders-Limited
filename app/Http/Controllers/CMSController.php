@@ -171,7 +171,7 @@ class CMSController extends Controller
     public function propertyAdd()
     {
         $types = ProjectType::select('id', 'name')->get();
-        $locations = Location::select('id', 'name')->get();
+        $locations = Location::select('id', 'name')->orderBy('name')->get();
         $facilities = Facility::select('id', 'name')->get();
         $tags = Tag::select('id', 'name')->get();
 
@@ -182,7 +182,7 @@ class CMSController extends Controller
     public function propertyUpdate()
     {
         $types = ProjectType::select('id', 'name')->get();
-        $locations = Location::select('id', 'name')->get();
+        $locations = Location::select('id', 'name')->orderBy('name')->get();
         $facilities = Facility::select('id', 'name')->get();
         $tags = Tag::select('id', 'name')->get();
         $projects = Project::with('tags', 'details', 'projectImages', 'facilities', 'location')->get();
@@ -942,8 +942,10 @@ class CMSController extends Controller
             $sections[$key] = PageContent::get($key);
         }
 
-        $mdImage = $sections['about_page']['md_image'] ?? null;
-        $sections['about_page']['md_image_url'] = $mdImage ? asset('storage/about/'.$mdImage) : null;
+        foreach (PageContent::ABOUT_IMAGES as $field => $prefix) {
+            $image = $sections['about_page'][$field] ?? null;
+            $sections['about_page'][$field.'_url'] = $image ? asset('storage/about/'.$image) : null;
+        }
 
         return Inertia::render('cms/page-content/Index', ['sections' => $sections]);
     }
@@ -968,6 +970,8 @@ class CMSController extends Controller
                 'hero_title' => $text,
                 'hero_subtitle' => $long,
                 'hero_credentials' => ['nullable', 'string', 'max:255'],
+                'hero_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
+                'story_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
                 'story_heading' => $text,
                 'story_paragraphs' => ['required', 'array', 'size:2'],
                 'story_paragraphs.*' => $long,
@@ -984,8 +988,13 @@ class CMSController extends Controller
                 'md_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
                 'cta_heading' => $text,
                 'cta_text' => $long,
+                'md_message_heading' => ['nullable', 'string', 'max:120'],
+                'md_message_greeting' => ['nullable', 'string', 'max:255'],
+                'md_message_body' => ['nullable', 'string', 'max:6000'],
+                'md_message_signoff' => ['nullable', 'string', 'max:60'],
             ],
             'home_about' => [
+                'hero_headline' => ['nullable', 'string', 'max:120'],
                 'heading' => $text,
                 'intro' => $long,
                 'services' => ['required', 'array', 'size:4'],
@@ -1003,24 +1012,35 @@ class CMSController extends Controller
         };
 
         $validated = $request->validate($rules);
-        unset($validated['md_image_file']);
+        unset($validated['md_image_file'], $validated['hero_image_file'], $validated['story_image_file']);
 
         $section = PageContent::firstOrNew(['key' => $key]);
 
+        if ($key === 'home_about') {
+            $validated['hero_headline'] = trim($validated['hero_headline'] ?? '');
+        }
+
         if ($key === 'about_page') {
-            $previousImage = $section->content['md_image'] ?? null;
             $validated['md_name'] = $validated['md_name'] ?? '';
             $validated['hero_credentials'] = $validated['hero_credentials'] ?? '';
-            $validated['md_image'] = $previousImage;
+            foreach (['md_message_heading', 'md_message_greeting', 'md_message_body', 'md_message_signoff'] as $field) {
+                $validated[$field] = trim($validated[$field] ?? '');
+            }
 
-            if ($request->hasFile('md_image_file')) {
-                $file = $request->file('md_image_file');
-                $filename = 'md-'.time().'.'.$file->getClientOriginalExtension();
-                ImageOptimizer::optimizeAndStore($file, 'about', $filename, 'public', 1200);
-                $validated['md_image'] = $filename;
+            // MD photo, hero background and Our Story image: keep the current file unless a new one is uploaded.
+            foreach (PageContent::ABOUT_IMAGES as $field => $prefix) {
+                $previousImage = $section->content[$field] ?? null;
+                $validated[$field] = $previousImage;
 
-                if ($previousImage) {
-                    Storage::disk('public')->delete('about/'.$previousImage);
+                if ($request->hasFile($field.'_file')) {
+                    $file = $request->file($field.'_file');
+                    $filename = $prefix.'-'.time().'.'.$file->getClientOriginalExtension();
+                    ImageOptimizer::optimizeAndStore($file, 'about', $filename, 'public', $field === 'hero_image' ? 1920 : 1200);
+                    $validated[$field] = $filename;
+
+                    if ($previousImage) {
+                        Storage::disk('public')->delete('about/'.$previousImage);
+                    }
                 }
             }
         }

@@ -9,6 +9,13 @@ class PageContent extends Model
     /** Content sections editable from the CMS. */
     public const KEYS = ['about_page', 'home_about', 'company_stats'];
 
+    /** About page images uploadable from the CMS: content field => filename prefix (stored under storage/about). */
+    public const ABOUT_IMAGES = [
+        'md_image' => 'md',
+        'hero_image' => 'hero',
+        'story_image' => 'story',
+    ];
+
     protected $fillable = [
         'key',
         'content',
