@@ -875,6 +875,16 @@ export default function PropertyAdd({
                                 >
                                     WEBP only · Max 300KB (Target under 150KB)
                                 </p>
+                                <p
+                                    style={{
+                                        marginTop: 2,
+                                        fontSize: '0.72rem',
+                                        color: 'var(--muted)',
+                                        pointerEvents: 'none',
+                                    }}
+                                >
+                                    Recommended 1200 × 1600 px (3:4 portrait) · Min 750 × 1000 px
+                                </p>
                             </div>
                             {errors.thumbnail && (
                                 <p
@@ -955,6 +965,26 @@ export default function PropertyAdd({
                                 <span style={{ color: 'var(--gold)' }}>
                                     browse
                                 </span>
+                            </p>
+                            <p
+                                style={{
+                                    marginTop: 4,
+                                    fontSize: '0.72rem',
+                                    color: 'var(--muted)',
+                                    pointerEvents: 'none',
+                                }}
+                            >
+                                WEBP only · Max 2MB each
+                            </p>
+                            <p
+                                style={{
+                                    marginTop: 2,
+                                    fontSize: '0.72rem',
+                                    color: 'var(--muted)',
+                                    pointerEvents: 'none',
+                                }}
+                            >
+                                Recommended 1920 × 1080 px (16:9 landscape) · Keep the subject centred
                             </p>
                         </div>
                         {errors.project_images && (
