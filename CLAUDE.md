@@ -43,7 +43,10 @@ Laravel 12 + Inertia.js + React 19 (TypeScript) site for Alliance Builders Limit
 
 ### Domain models (`app/Models`)
 Organized by domain into subdirectories rather than flat:
-- `Config/` — reference/config data: `Facility`, `Tag`, `Location`, `ProjectType`, `Details`, `Metadata`.
+- `Config/` — reference/config data: `Facility`, `Tag`, `Location`, `ProjectType`, `Details`, `Metadata`, plus CMS-editable site content:
+  - `SiteSetting` — singleton row id 1 (header/footer phone, email, WhatsApp, Messenger, trade license); shared to every page as the `siteSettings` Inertia prop.
+  - `PageContent` — keyed JSON blobs (`PageContent::KEYS`: `about_page`, `home_about`, `company_stats`), read with `PageContent::get($key)`; front-end shape typed in `resources/js/types/PageContent.ts`. About-page images (`PageContent::ABOUT_IMAGES`) are stored under `storage/about`.
+  - `LegalPage` — rich-text pages for the fixed slugs in `LegalPage::SLUGS` (privacy, terms, refund).
 - `Properties/` — `Project`, the core listing model (route-bound by `slug`, generated via `Str::slug($name)` on save).
 - `Visual/` — `Image`, `Video`, `Gallery`, `Carousel`, `ProjectImage`, `Testimonial` — mostly polymorphic (`morphOne`/`morphMany`/`morphToMany`) attachments to other models.
 - `Inquiry/` — `Contact` (contact form submissions).
@@ -54,17 +57,20 @@ Shared relationship/behavior logic is factored into traits under `app/Concerns/`
 
 ### Controllers
 - `PageController` — all public-facing pages (home, about, services, properties, directors, gallery, media, contact, legal pages). Rendered from `resources/js/pages`.
-- `CMSController` — all admin CRUD for carousels, projects, media, galleries, popups, testimonials, and config entities (facilities, tags). Rendered from `resources/js/cms/pages`. Also handles feedback export to XLSX via PhpSpreadsheet.
+- `CMSController` — all admin CRUD for carousels, projects, media, galleries, popups, testimonials, config entities (facilities, tags), site settings + admin credentials (`cms/settings`), legal pages (`cms/legal-pages`), and page content (`cms/page-content`). Rendered from `resources/js/cms/pages`. Also handles feedback export to XLSX via PhpSpreadsheet. When making a piece of public-site text editable, the existing pattern is to add a field to a `PageContent` key (edited in `cms/page-content/Index.tsx`) rather than a new table.
 - `ChatbotController` — `/chatbot` POST endpoint; proxies to Groq's OpenAI-compatible chat completions API (`llama-3.3-70b-versatile`), keyed via `GROQ_API_KEY` (`config('services.groq.key')`).
 - `CareerController` — the Career feature end to end: public `/career` page + application POST (registered before `PageController`'s `{project:slug}` catch-all so it isn't swallowed), and the CMS Career pages (`cms/career/*`). Kept separate from `CMSController`/`PageController`.
 - `Settings/*Controller` — profile, password, two-factor auth (Fortify-backed).
+
+### Shared Inertia props
+`app/Http/Middleware/HandleInertiaRequests.php` shares lazily-evaluated props on every request: `auth.user`, `isPopupEnabled`/`popupImgUrl` (from `Popup`), `navHotels` (projects with `project_type_id = 4`, i.e. hotels — hard-coded, feeds the navbar), `siteSettings`, and `flash.success`/`flash.error`. Check here before adding a per-page query for global data.
 
 ### File uploads
 CMS uploads are stored on the `public` disk (served via the `public/storage` symlink) under per-feature folders (e.g. `home/carousel/`, `properties/propertyThumbs/`); models store the filename, and `CMSController` deletes the previous file when an image is replaced. Use `App\Services\ImageOptimizer::optimizeAndStore()` for new image uploads — it resizes to a max dimension and re-encodes via GD, falling back to a plain `storeAs` when GD/the format isn't available.
 
 ### Career feature specifics
 - CVs are stored on the **private** `local` disk (`storage/app/private/career/cv`), never `public`; admins download them via the auth-gated `career-application-cv` route. Deleting an application deletes its CV file; deleting a job post keeps its applications (`job_post_id` → null, `job_title` snapshot kept).
-- Job descriptions come from a Tiptap editor (`resources/js/cms/components/RichTextEditor.tsx`) and are sanitized server-side by `App\Services\RichTextSanitizer` (symfony/html-sanitizer) before storage — keep the editor's allowed formatting and the sanitizer whitelist in sync.
+- Job descriptions come from a Tiptap editor (`resources/js/cms/components/RichTextEditor.tsx`) and are sanitized server-side by `App\Services\RichTextSanitizer::clean()` (symfony/html-sanitizer) before storage — keep the editor's allowed formatting and the sanitizer whitelist in sync. The same editor/sanitizer is used for legal pages. `RichTextStyleSanitizer` is the only thing allowing inline `style` on `<span>`: just hex/`rgb()` `color` and `font-size` 8–72px; any new editor styling must be whitelisted there too.
 - Notification email (`App\Mail\JobApplicationReceived`, CV attached) is sent synchronously after the application is saved: to the job's `notification_email`, or for unlisted/"Other" positions to `CareerSetting.default_email`; no email if unset. Mail failures are logged, never surfaced to the candidate. Production needs real `MAIL_*` SMTP settings.
 - Prettier's Tailwind plugin trims leading spaces inside class-string template literals (`` `foo${x ? ' on' : ''}` `` becomes `fooon`) — write full class strings in ternaries instead.
 
