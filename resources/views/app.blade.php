@@ -41,7 +41,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @viteReactRefresh
     @routes
-    @vite(['resources/css/app.css','resources/js/app.tsx'])
+    @php($pageFile = file_exists(resource_path("js/pages/{$page['component']}.tsx")) ? "resources/js/pages/{$page['component']}.tsx" : "resources/js/cms/pages/{$page['component']}.tsx")
+    {{-- The current page's chunk is listed too, so it downloads alongside app.tsx instead of after it (see app.tsx). --}}
+    @vite(['resources/css/app.css', 'resources/js/app.tsx', $pageFile])
     @inertiaHead
 </head>
 <body>

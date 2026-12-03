@@ -299,7 +299,7 @@ class CMSController extends Controller
 
                 // Unique filename per upload so the CDN/browser cache can't keep
                 // serving a previous image under the same URL.
-                $sanitizedName = "carousel-image-{$request->input('position')}-".now()->timestamp.'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                $sanitizedName = "carousel-image-{$request->input('position')}-".now()->timestamp.'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
 
                 $previousImage = $carouselData->getRawOriginal('image');
 
@@ -376,7 +376,7 @@ class CMSController extends Controller
 
                 if ($request->hasFile('thumbnail')) {
                     $imageFile = $request->file('thumbnail');
-                    $sanitizedName = $project->slug.'-thumbnail-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = $project->slug.'-thumbnail-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
                     if (! ImageOptimizer::optimizeAndStore($imageFile, 'properties/propertyThumbs', $sanitizedName, 'public', 1000, 80)) {
                         throw new \RuntimeException("Failed to store thumbnail image: {$sanitizedName}");
                     }
@@ -392,7 +392,7 @@ class CMSController extends Controller
 
                         // Unique name for each image to avoid conflicts
                         $sanitizedName = $project->slug.'-'.time().'-'.uniqid().'.'.
-                            $imageFile->getClientOriginalExtension();
+                            ImageOptimizer::extension($imageFile);
 
                         $storagePath = $project->projectType->storageFolder();
                         // Store in a separate folder (recommended)
@@ -499,7 +499,7 @@ class CMSController extends Controller
                     $previousThumbnail = $project->image?->getRawOriginal('path');
 
                     $imageFile = $request->file('thumbnail');
-                    $sanitizedName = $project->slug.'-thumbnail-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = $project->slug.'-thumbnail-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
                     if (! ImageOptimizer::optimizeAndStore($imageFile, 'properties/propertyThumbs', $sanitizedName, 'public', 1000, 80)) {
                         throw new \RuntimeException("Failed to store thumbnail image: {$sanitizedName}");
                     }
@@ -519,7 +519,7 @@ class CMSController extends Controller
 
                         // Unique name for each image to avoid conflicts
                         $sanitizedName = $project->slug.'-'.time().'-'.uniqid().'.'.
-                            $imageFile->getClientOriginalExtension();
+                            ImageOptimizer::extension($imageFile);
 
                         $storagePath = $project->projectType->storageFolder();
                         // Store in a separate folder (recommended)
@@ -697,7 +697,7 @@ class CMSController extends Controller
 
                 if ($request->hasFile('image')) {
                     $imageFile = $request->file('image');
-                    $sanitizedName = Str::slug($media->media_title).'-'.uniqid().'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = Str::slug($media->media_title).'-'.uniqid().'.'.ImageOptimizer::extension($imageFile);
                     ImageOptimizer::optimizeAndStore($imageFile, 'media', $sanitizedName, 'public', 1200, 80);
 
                     $image = new Image;
@@ -752,7 +752,7 @@ class CMSController extends Controller
                     }
 
                     $imageFile = $request->file('image');
-                    $sanitizedName = Str::slug($media->media_title).'-'.uniqid().'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = Str::slug($media->media_title).'-'.uniqid().'.'.ImageOptimizer::extension($imageFile);
                     ImageOptimizer::optimizeAndStore($imageFile, 'media', $sanitizedName, 'public', 1200, 80);
 
                     if ($media->image) {
@@ -833,6 +833,7 @@ class CMSController extends Controller
                             '4' => 'gallery/event-activity',
                             default => 'properties/projectImages',
                         };
+                        $sanitizedName = pathinfo($sanitizedName, PATHINFO_FILENAME).'.'.ImageOptimizer::extension($imageFile);
                         ImageOptimizer::optimizeAndStore($imageFile, $storagePath, $sanitizedName, 'public', 1920, 80);
 
                         $image = new Image;
@@ -929,7 +930,7 @@ class CMSController extends Controller
                     $imageFile = $request->file('image');
                     $previousImage = $popup->getRawOriginal('imagePath');
 
-                    $sanitizedName = 'popup-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = 'popup-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
                     if (! ImageOptimizer::optimizeAndStore($imageFile, 'popup', $sanitizedName, 'public', 1200, 80)) {
                         throw new \RuntimeException("Failed to store popup image: {$sanitizedName}");
                     }
@@ -1157,7 +1158,7 @@ class CMSController extends Controller
 
                 if ($request->hasFile($field.'_file')) {
                     $file = $request->file($field.'_file');
-                    $filename = $prefix.'-'.time().'.'.$file->getClientOriginalExtension();
+                    $filename = $prefix.'-'.time().'.'.ImageOptimizer::extension($file);
                     ImageOptimizer::optimizeAndStore($file, 'about', $filename, 'public', $field === 'hero_image' ? 1920 : 1200);
                     $validated[$field] = $filename;
 
@@ -1202,7 +1203,7 @@ class CMSController extends Controller
 
                 if ($request->hasFile('image')) {
                     $imageFile = $request->file('image');
-                    $sanitizedName = 'testimonial-'.$testimonial->id.'-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = 'testimonial-'.$testimonial->id.'-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
 
                     if (! ImageOptimizer::optimizeAndStore($imageFile, 'testimonials', $sanitizedName, 'public', 600, 80)) {
                         throw new \RuntimeException("Failed to store testimonial image: {$sanitizedName}");
@@ -1244,7 +1245,7 @@ class CMSController extends Controller
                     $imageFile = $request->file('image');
                     $previousImage = $testimonial->getRawOriginal('image');
 
-                    $sanitizedName = 'testimonial-'.$testimonial->id.'-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                    $sanitizedName = 'testimonial-'.$testimonial->id.'-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
                     if (! ImageOptimizer::optimizeAndStore($imageFile, 'testimonials', $sanitizedName, 'public', 600, 80)) {
                         throw new \RuntimeException("Failed to store testimonial image: {$sanitizedName}");
                     }

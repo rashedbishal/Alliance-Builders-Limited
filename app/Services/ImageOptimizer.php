@@ -8,6 +8,25 @@ use Illuminate\Support\Facades\Storage;
 class ImageOptimizer
 {
     /**
+     * Extension to store an uploaded image under: "webp" when GD can re-encode it
+     * (optimizeAndStore picks the output format from the filename), otherwise the
+     * upload's own. WebP keeps transparency and is far smaller than PNG for photos.
+     */
+    public static function extension(UploadedFile $file): string
+    {
+        $decodable = match ($file->getMimeType()) {
+            'image/jpeg', 'image/jpg' => function_exists('imagecreatefromjpeg'),
+            'image/png' => function_exists('imagecreatefrompng'),
+            'image/webp' => function_exists('imagecreatefromwebp'),
+            default => false,
+        };
+
+        return $decodable && function_exists('imagewebp')
+            ? 'webp'
+            : strtolower($file->getClientOriginalExtension());
+    }
+
+    /**
      * Compress and convert uploaded image to optimized WebP / JPEG with max dimension constraint.
      */
     public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80): bool

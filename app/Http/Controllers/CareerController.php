@@ -161,7 +161,7 @@ class CareerController extends Controller
             if ($request->hasFile('hero_image')) {
                 $imageFile = $request->file('hero_image');
                 $previousImage = $settings->getRawOriginal('hero_image');
-                $sanitizedName = 'career-hero-'.time().'-'.Str::random(8).'.'.$imageFile->getClientOriginalExtension();
+                $sanitizedName = 'career-hero-'.time().'-'.Str::random(8).'.'.ImageOptimizer::extension($imageFile);
 
                 if (! ImageOptimizer::optimizeAndStore($imageFile, 'career', $sanitizedName, 'public', 1920, 80)) {
                     throw new \RuntimeException("Failed to store career hero image: {$sanitizedName}");
