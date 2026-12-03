@@ -127,12 +127,20 @@ const Navbar = () => {
             }
         };
 
+        // Widening past lg swaps in the desktop bar, so drop the open mobile panel.
+        const desktopQuery = window.matchMedia('(min-width: 1024px)');
+        const handleDesktopChange = (e: MediaQueryListEvent) => {
+            if (e.matches) closeMobileMenu();
+        };
+
         document.addEventListener('pointerdown', handlePointerOutside);
         window.addEventListener('blur', closeMobileMenu);
+        desktopQuery.addEventListener('change', handleDesktopChange);
 
         return () => {
             document.removeEventListener('pointerdown', handlePointerOutside);
             window.removeEventListener('blur', closeMobileMenu);
+            desktopQuery.removeEventListener('change', handleDesktopChange);
         };
     }, [isMobileMenuOpen]);
 
@@ -278,20 +286,20 @@ const Navbar = () => {
                 }}
             >
                 {/* Add top padding wrapper */}
-                <div className="pt-3 pb-4 min-[1380px]:pt-0 min-[1380px]:pb-0">
-                    {/* DESKTOP NAVBAR - Redesigned */}
+                <div className="pt-3 pb-4 lg:pt-0 lg:pb-0">
+                    {/* DESKTOP NAVBAR - shown from lg (1024px); compact tiers below 1440px are in the <style> block */}
                     <div className="relative mx-auto max-w-[1600px]">
-                        <div className="hidden min-[1380px]:flex min-[1380px]:items-center min-[1380px]:justify-between min-[1380px]:gap-4">
+                        <div className="hidden lg:flex lg:items-center lg:justify-between lg:gap-4">
                             {/* LEFT: Logo - Stays outside navbar */}
                             <div
                                 className={`flex-shrink-0 pl-2 transition-all duration-700 ${isLoaded ? 'translate-x-0 opacity-100' : '-translate-x-8 opacity-0'}`}
                             >
                                 <Link
                                     href={home.url()}
-                                    className="logo-sweep-container relative overflow-hidden"
+                                    className="logo-sweep-container nav-desktop-logo relative overflow-hidden"
                                 >
                                     <img
-                                        className="relative z-10 h-16 w-auto object-contain transition duration-500 hover:scale-105 lg:h-18"
+                                        className="relative z-10 h-18 w-auto object-contain transition duration-500 hover:scale-105"
                                         src={logo}
                                         alt="Alliance Logo"
                                     />
@@ -761,16 +769,20 @@ const Navbar = () => {
                             >
                                 <a
                                     href={`tel:${headerPhone}`}
-                                    className="btn-primary flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300"
+                                    title="Call Now"
+                                    aria-label="Call Now"
+                                    className="btn-primary nav-desktop-call flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300"
                                 >
-                                    <Phone className="h-4 w-4" />
-                                    Call Now
+                                    <Phone className="h-4 w-4 flex-shrink-0" />
+                                    <span className="hidden whitespace-nowrap xl:inline">
+                                        Call Now
+                                    </span>
                                 </a>
                             </div>
                         </div>
 
                         {/* MOBILE & TAB NAVBAR - Single Unified Capsule */}
-                        <div className="flex items-center justify-center w-full mx-auto min-[1380px]:hidden">
+                        <div className="flex items-center justify-center w-full mx-auto lg:hidden">
                             <div className="nav-desktop-container nav-glass-effect flex items-center justify-center gap-2 sm:gap-3 rounded-full px-3 py-1.5 transition-all duration-300">
                                 {/* Logo inside capsule */}
                                 <Link
@@ -834,7 +846,7 @@ const Navbar = () => {
                             <div
                                 ref={mobileMenuRef}
                                 onClick={(e) => e.stopPropagation()}
-                                className={`bg-navbar-gradient shadow-navbar mt-0 inline-block max-h-[calc(100vh-100px)] w-auto min-w-60 overflow-y-auto rounded-2xl border-2 border-blue-300/60 backdrop-blur-xl sm:w-sm md:w-md min-[1380px]:hidden ${isClosing ? 'mobile-panel-shrink' : 'mobile-panel-expand'}`}
+                                className={`bg-navbar-gradient shadow-navbar mt-0 inline-block max-h-[calc(100vh-100px)] w-auto min-w-60 overflow-y-auto rounded-2xl border-2 border-blue-300/60 backdrop-blur-xl sm:w-sm md:w-md lg:hidden ${isClosing ? 'mobile-panel-shrink' : 'mobile-panel-expand'}`}
                             >
                                 <div className="space-y-1.5 py-2">
                                     <div className="mx-2 rounded-md border border-sky-400/40 border-l-4 border-l-sky-500/80 bg-gradient-to-r from-blue-400/35 via-sky-300/30 to-blue-300/35 shadow-sm transition-all duration-300 hover:border-sky-400/70">
@@ -1193,6 +1205,72 @@ const Navbar = () => {
         .nav-item:hover .nav-underline,
         .nav-item-trigger:hover .nav-underline {
             transform: translateX(-50%) scaleX(1);
+        }
+
+        /* Compact desktop tiers: the full-size bar needs ~1425px, so between lg (1024px)
+           and 1440px it is tightened instead of falling back to the mobile capsule.
+           Sizes live here (unlayered CSS) rather than in Tailwind variants so they
+           reliably override the utility classes on the same elements. */
+        @media (max-width: 1439.98px) {
+            .nav-item,
+            .nav-item-trigger {
+                padding: 9px 12px;
+                font-size: 14px;
+                letter-spacing: 0.2px;
+            }
+            .nav-item-content {
+                gap: 5px;
+            }
+            .nav-chevron {
+                width: 13px;
+                height: 13px;
+            }
+            .nav-underline {
+                width: calc(100% - 24px);
+            }
+            .logo-sweep-container.nav-desktop-logo {
+                padding: 5px 14px;
+            }
+            .nav-desktop-logo img {
+                height: 3.5rem;
+            }
+            .nav-desktop-call {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        /* Small laptops / landscape tablets: drop the icons, labels only. */
+        @media (max-width: 1279.98px) {
+            .nav-item,
+            .nav-item-trigger {
+                padding: 9px 11px;
+                font-size: 13.5px;
+                letter-spacing: 0.1px;
+            }
+            .nav-item-content {
+                gap: 4px;
+            }
+            .nav-icon {
+                display: none;
+            }
+            .nav-chevron {
+                width: 12px;
+                height: 12px;
+            }
+            .nav-underline {
+                width: calc(100% - 22px);
+            }
+            .logo-sweep-container.nav-desktop-logo {
+                padding: 4px 12px;
+            }
+            .nav-desktop-logo img {
+                height: 3rem;
+            }
+            .nav-desktop-call {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
         }
 
         /* Mobile Submenu Accordion Animations */
