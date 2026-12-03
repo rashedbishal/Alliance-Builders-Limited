@@ -27,6 +27,43 @@ class ImageOptimizer
     }
 
     /**
+     * Applies a JPEG's EXIF orientation to the pixels. GD drops EXIF when it
+     * re-encodes, so without this a phone photo taken in portrait comes out
+     * sideways. Same mapping as Intervention Image's orientate() (GD rotates
+     * counter-clockwise).
+     */
+    public static function orient(\GdImage $image, string $jpegPath): \GdImage
+    {
+        $orientation = function_exists('exif_read_data')
+            ? (int) (@exif_read_data($jpegPath)['Orientation'] ?? 1)
+            : 1;
+
+        [$angle, $flip] = match ($orientation) {
+            2 => [0, true],
+            3 => [180, false],
+            4 => [180, true],
+            5 => [270, true],
+            6 => [270, false],
+            7 => [90, true],
+            8 => [90, false],
+            default => [0, false],
+        };
+
+        if ($angle !== 0) {
+            $rotated = imagerotate($image, $angle, 0);
+            if ($rotated !== false) {
+                imagedestroy($image);
+                $image = $rotated;
+            }
+        }
+        if ($flip) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
+    }
+
+    /**
      * Compress and convert uploaded image to optimized WebP / JPEG with max dimension constraint.
      */
     public static function optimizeAndStore(UploadedFile $file, string $path, string $filename, string $disk = 'public', int $maxDim = 1920, int $quality = 80): bool
@@ -43,6 +80,10 @@ class ImageOptimizer
             };
 
             if ($srcImage) {
+                if (in_array($mime, ['image/jpeg', 'image/jpg'], true)) {
+                    $srcImage = self::orient($srcImage, $realPath);
+                }
+
                 $width = imagesx($srcImage);
                 $height = imagesy($srcImage);
 
