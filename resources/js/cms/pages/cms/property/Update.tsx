@@ -430,6 +430,17 @@ export default function PropertyUpdate({ types, locations, facilities, tags }: P
                                       setData('project_id', e.target.value)
                                   }
                               />
+                              {errors.project_id && (
+                                  <p
+                                      style={{
+                                          color: '#FF8080',
+                                          fontSize: '0.75rem',
+                                          marginTop: 5,
+                                      }}
+                                  >
+                                      {errors.project_id}
+                                  </p>
+                              )}
                           </div>
                       </div>
 

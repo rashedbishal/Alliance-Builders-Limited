@@ -25,6 +25,7 @@ use App\Services\RichTextSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -420,11 +421,25 @@ class CMSController extends Controller
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
             'project_images.*' => 'nullable|file|mimes:webp',
-        ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages());
+            'project_id_db' => 'required|integer|exists:projects,id',
+            'project_id' => [
+                'required', 'string', 'max:255',
+                Rule::unique('projects', 'project_id')->ignore($request->input('project_id_db')),
+            ],
+        ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages() + [
+            'project_id.unique' => 'Another project already uses this Project ID.',
+        ]);
+
+        // Gallery files live in a per-status folder, so a status change has to move
+        // them; that happens only after the database changes have committed.
+        $galleryMove = null;
 
         try {
-            DB::transaction(function () use ($request) {
+            DB::transaction(function () use ($request, &$galleryMove) {
                 $project = Project::findOrFail($request->input('project_id_db'));
+                $oldCode = $project->project_id;
+                // Looked up directly so the projectType relation is not cached with the old type.
+                $oldFolder = ProjectType::find($project->project_type_id)?->storageFolder();
                 $project->name = $request->input('name');
                 $project->address = $request->input('address');
                 $project->google_map_url = $request->input('google_map_url');
@@ -440,6 +455,23 @@ class CMSController extends Controller
                 $project->location_id = $request->input('location_id');
                 $project->project_id = $request->input('project_id');
                 $project->save();
+
+                // project_images follows the new code through its ON UPDATE CASCADE key;
+                // the polymorphic attachments are re-pointed here.
+                if ($project->project_id !== $oldCode) {
+                    $this->repointProjectAttachments($project, $oldCode);
+                }
+
+                $newFolder = $project->projectType->storageFolder();
+                if ($oldFolder && $oldFolder !== $newFolder) {
+                    // Captured before this request's new uploads, which go straight to the new folder.
+                    $galleryMove = [
+                        'from' => $oldFolder,
+                        'to' => $newFolder,
+                        'files' => DB::table('project_images')->where('project_id', $project->project_id)->pluck('image')->all(),
+                    ];
+                }
+
                 $project->details->apartment_size = $request->input('apartment_size');
                 $project->details->bedroom = $request->input('bedroom');
                 $project->details->bathroom = $request->input('bathroom');
@@ -502,12 +534,84 @@ class CMSController extends Controller
                     }
                 }
             });
-
-            return redirect()->back()->with('success', 'Operation Successful');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Operation Failed: '.$e->getMessage());
         }
 
+        if ($galleryMove) {
+            $failed = $this->moveGalleryFiles($galleryMove['from'], $galleryMove['to'], $galleryMove['files']);
+
+            if ($failed > 0) {
+                return redirect()->back()->with('error', "Project saved, but {$failed} gallery image(s) could not be moved to the new status folder. Please re-upload them.");
+            }
+        }
+
+        return redirect()->back()->with('success', 'Operation Successful');
+    }
+
+    /**
+     * Thumbnail, video, details, facilities, tags and metadata are attached to a
+     * project by its code (projects.project_id) with no foreign key, so a code
+     * change has to carry them over explicitly.
+     */
+    private function repointProjectAttachments(Project $project, string $oldCode): void
+    {
+        $type = $project->getMorphClass();
+        $morphs = [
+            'images' => 'imageable',
+            'videos' => 'videoable',
+            'details' => 'detailable',
+            'facilitable' => 'facilitable',
+            'taggable' => 'taggable',
+            'metadata' => 'metadatable',
+        ];
+
+        foreach ($morphs as $table => $morph) {
+            // The new code is unique among projects, so any rows already carrying it are
+            // leftovers with no owner; clear them so they can't attach to this project.
+            DB::table($table)
+                ->where("{$morph}_type", $type)
+                ->where("{$morph}_id", $project->project_id)
+                ->delete();
+
+            DB::table($table)
+                ->where("{$morph}_type", $type)
+                ->where("{$morph}_id", $oldCode)
+                ->update(["{$morph}_id" => $project->project_id]);
+        }
+    }
+
+    /**
+     * Moves gallery files between status folders on the public disk. Files that are
+     * already in place, or missing from the old folder, are left alone.
+     *
+     * @param  array<int, string>  $files
+     * @return int number of files that could not be moved
+     */
+    private function moveGalleryFiles(string $from, string $to, array $files): int
+    {
+        $disk = Storage::disk('public');
+        $failed = 0;
+
+        foreach ($files as $file) {
+            $source = "{$from}/{$file}";
+            $target = "{$to}/{$file}";
+
+            if ($disk->exists($target) || ! $disk->exists($source)) {
+                continue;
+            }
+
+            try {
+                if (! $disk->move($source, $target)) {
+                    throw new \RuntimeException('move returned false');
+                }
+            } catch (\Throwable $e) {
+                $failed++;
+                Log::error("Failed to move project gallery image {$source} to {$target}: {$e->getMessage()}");
+            }
+        }
+
+        return $failed;
     }
 
     public function destroyPropertyImage(Request $request)
