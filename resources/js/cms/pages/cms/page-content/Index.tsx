@@ -6,6 +6,8 @@ import type {
     AboutPageContent,
     CompanyStats,
     HomeAboutContent,
+    SeoContent,
+    SeoPageText,
 } from '@/types/PageContent';
 import {
     DEFAULT_HOME_HERO_HEADLINE,
@@ -17,7 +19,10 @@ interface Props {
         about_page: AboutPageContent;
         home_about: HomeAboutContent;
         company_stats: CompanyStats;
+        seo: SeoContent;
     };
+    seoPages: Record<string, SeoPageText & { label: string }>;
+    seoLimits: { title: number; description: number };
 }
 
 type Path = (string | number)[];
@@ -510,13 +515,113 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
     );
 }
 
+function SeoForm({
+    initial,
+    pages,
+    limits,
+}: {
+    initial: SeoContent;
+    pages: Props['seoPages'];
+    limits: Props['seoLimits'];
+}) {
+    const { data, setData, post, processing, errors } = useForm<SeoContent>(
+        Object.fromEntries(
+            Object.keys(pages).map((key) => [
+                key,
+                {
+                    title: initial[key]?.title ?? '',
+                    description: initial[key]?.description ?? '',
+                },
+            ]),
+        ),
+    );
+    const err = errors as Record<string, string>;
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        post(route('page-content-update', { key: 'seo' }), {
+            preserveScroll: true,
+        });
+    };
+
+    const input = (
+        page: string,
+        field: keyof SeoPageText,
+        multiline: boolean,
+    ) => {
+        const value = data[page][field];
+        const limit = limits[field];
+
+        return (
+            <div className="form-group">
+                <label>
+                    {field === 'title' ? 'Page title' : 'Meta description'}{' '}
+                    <span style={{ color: 'var(--muted)' }}>
+                        ({value.length}/{limit})
+                    </span>
+                </label>
+                {multiline ? (
+                    <textarea
+                        rows={2}
+                        maxLength={limit}
+                        value={value}
+                        placeholder={pages[page][field]}
+                        onChange={(e) =>
+                            setData((prev) =>
+                                setIn(prev, [page, field], e.target.value),
+                            )
+                        }
+                    />
+                ) : (
+                    <input
+                        type="text"
+                        maxLength={limit}
+                        value={value}
+                        placeholder={pages[page][field]}
+                        onChange={(e) =>
+                            setData((prev) =>
+                                setIn(prev, [page, field], e.target.value),
+                            )
+                        }
+                    />
+                )}
+                <FieldError message={err[`${page}.${field}`]} />
+            </div>
+        );
+    };
+
+    return (
+        <form onSubmit={submit}>
+            <p style={{ ...hintStyle, marginBottom: 16, fontSize: '0.8rem' }}>
+                The title and description Google and social media show for each
+                page. Leave a field blank to use the default shown in grey.
+                &quot;| Alliance Builders Limited&quot; is added to every title
+                automatically. Property and hotel pages use the project&apos;s
+                own name and description.
+            </p>
+            {Object.entries(pages).map(([key, page]) => (
+                <SectionCard key={key} title={page.label}>
+                    {input(key, 'title', false)}
+                    {input(key, 'description', true)}
+                </SectionCard>
+            ))}
+            <SaveButton processing={processing} />
+        </form>
+    );
+}
+
 const TABS = [
     { key: 'about_page', label: 'About Page' },
     { key: 'home_about', label: 'Home Page' },
     { key: 'company_stats', label: 'Stats' },
+    { key: 'seo', label: 'SEO' },
 ] as const;
 
-export default function PageContentIndex({ sections }: Props) {
+export default function PageContentIndex({
+    sections,
+    seoPages,
+    seoLimits,
+}: Props) {
     const [active, setActive] =
         useState<(typeof TABS)[number]['key']>('about_page');
 
@@ -526,7 +631,8 @@ export default function PageContentIndex({ sections }: Props) {
                 <h2>Page Content</h2>
                 <p>
                     Edit the text and stats shown on the About page and the Home
-                    page
+                    page, and each page&apos;s search-engine title and
+                    description
                 </p>
                 <div className="gold-line" />
             </div>
@@ -561,6 +667,13 @@ export default function PageContentIndex({ sections }: Props) {
             )}
             {active === 'company_stats' && (
                 <StatsForm initial={sections.company_stats} />
+            )}
+            {active === 'seo' && (
+                <SeoForm
+                    initial={sections.seo}
+                    pages={seoPages}
+                    limits={seoLimits}
+                />
             )}
         </CMSLayout>
     );

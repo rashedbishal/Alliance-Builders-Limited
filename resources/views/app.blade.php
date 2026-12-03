@@ -1,9 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php($seo = $page['props']['seo'] ?? null)
+    @if ($seo)
+        {{-- Mirrors resources/js/components/Seo.tsx: same tags and `inertia` keys, so the client takes them over without duplicates. --}}
+        <title inertia>{{ $seo['full_title'] }}</title>
+        <meta name="robots" content="{{ $seo['robots'] }}" inertia="robots">
+        @if ($seo['description'])
+            <meta name="description" content="{{ $seo['description'] }}" inertia="description">
+        @endif
+        <link rel="canonical" href="{{ $seo['canonical'] }}" inertia="canonical">
+        <meta property="og:site_name" content="{{ $seo['site_name'] }}" inertia="og:site_name">
+        <meta property="og:type" content="{{ $seo['type'] }}" inertia="og:type">
+        <meta property="og:title" content="{{ $seo['full_title'] }}" inertia="og:title">
+        @if ($seo['description'])
+            <meta property="og:description" content="{{ $seo['description'] }}" inertia="og:description">
+        @endif
+        <meta property="og:url" content="{{ $seo['canonical'] }}" inertia="og:url">
+        @if ($seo['image'])
+            <meta property="og:image" content="{{ $seo['image'] }}" inertia="og:image">
+        @endif
+        <meta name="twitter:card" content="{{ $seo['image'] ? 'summary_large_image' : 'summary' }}" inertia="twitter:card">
+        <meta name="twitter:title" content="{{ $seo['full_title'] }}" inertia="twitter:title">
+        @if ($seo['description'])
+            <meta name="twitter:description" content="{{ $seo['description'] }}" inertia="twitter:description">
+        @endif
+        @if ($seo['image'])
+            <meta name="twitter:image" content="{{ $seo['image'] }}" inertia="twitter:image">
+        @endif
+    @endif
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @viteReactRefresh
     @routes
     @vite(['resources/css/app.css','resources/js/app.tsx'])

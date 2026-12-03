@@ -22,6 +22,7 @@ use App\Models\Visual\Testimonial;
 use App\Models\Visual\Video;
 use App\Services\ImageOptimizer;
 use App\Services\RichTextSanitizer;
+use App\Services\Seo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -1051,7 +1052,12 @@ class CMSController extends Controller
             $sections['about_page'][$field.'_url'] = $image ? asset('storage/about/'.$image) : null;
         }
 
-        return Inertia::render('cms/page-content/Index', ['sections' => $sections]);
+        return Inertia::render('cms/page-content/Index', [
+            'sections' => $sections,
+            // Built-in titles/descriptions, shown as placeholders for empty SEO fields.
+            'seoPages' => Seo::PAGES,
+            'seoLimits' => ['title' => Seo::TITLE_MAX, 'description' => Seo::DESCRIPTION_MAX],
+        ]);
     }
 
     public function updatePageContent(Request $request, string $key)
@@ -1097,6 +1103,11 @@ class CMSController extends Controller
                 'md_message_body' => ['nullable', 'string', 'max:6000'],
                 'md_message_signoff' => ['nullable', 'string', 'max:60'],
             ],
+            'seo' => collect(Seo::PAGES)->keys()->flatMap(fn (string $page) => [
+                $page => ['nullable', 'array'],
+                "{$page}.title" => ['nullable', 'string', 'max:'.Seo::TITLE_MAX],
+                "{$page}.description" => ['nullable', 'string', 'max:'.Seo::DESCRIPTION_MAX],
+            ])->all(),
             'home_about' => [
                 'hero_headline' => ['nullable', 'string', 'max:120'],
                 'heading' => $text,
@@ -1119,6 +1130,14 @@ class CMSController extends Controller
         unset($validated['md_image_file'], $validated['hero_image_file'], $validated['story_image_file']);
 
         $section = PageContent::firstOrNew(['key' => $key]);
+
+        if ($key === 'seo') {
+            // Blank fields fall back to the built-in defaults in Seo::PAGES.
+            $validated = collect(Seo::PAGES)->keys()->mapWithKeys(fn (string $page) => [$page => [
+                'title' => trim($validated[$page]['title'] ?? ''),
+                'description' => trim($validated[$page]['description'] ?? ''),
+            ]])->all();
+        }
 
         if ($key === 'home_about') {
             $validated['hero_headline'] = trim($validated['hero_headline'] ?? '');

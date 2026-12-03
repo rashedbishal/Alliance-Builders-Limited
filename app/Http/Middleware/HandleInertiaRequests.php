@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Config\SiteSetting;
 use App\Models\Properties\Project;
 use App\Models\Releases\Popup;
+use App\Services\Seo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -57,6 +58,9 @@ class HandleInertiaRequests extends Middleware
                     ->orderBy('name')
                     ->get();
             },
+            // Pages that pass their own `seo` prop override this; everything else
+            // (CMS, auth, settings, error pages) stays out of search results.
+            'seo' => fn () => Seo::fallback(),
             'siteSettings' => function () {
                 return SiteSetting::find(1);
             },

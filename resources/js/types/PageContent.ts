@@ -70,3 +70,11 @@ export interface HomeAboutContent {
     cta_heading: string;
     cta_text: string;
 }
+
+export interface SeoPageText {
+    title: string;
+    description: string;
+}
+
+/** Page Content → SEO: per-page overrides keyed as App\Services\Seo::PAGES; blank = built-in default. */
+export type SeoContent = Record<string, SeoPageText>;

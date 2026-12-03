@@ -5,6 +5,7 @@ import FloatingMessageButton from '@/components/FloatingMessageButton';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { Popup } from '@/components/Popup';
+import Seo from '@/components/Seo';
 
 export default function AppLayout({ children }: PropsWithChildren) {
     // TODO: Replace this with a value from backend/props
@@ -14,6 +15,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 
     return (
         <>
+            <Seo />
             <Navbar />
             <main>{children}</main>
             <Footer />

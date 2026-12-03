@@ -4,6 +4,7 @@ use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\CMSController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -106,6 +107,11 @@ Route::controller(CareerController::class)->middleware(['auth', 'verified'])->gr
 });
 
 require __DIR__.'/settings.php';
+
+// ── SEO ──────────────────────────────────────────────────────
+// Before the PageController group so its `{project:slug}` catch-all can't swallow them.
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // ── Career (public) ──────────────────────────────────────────
 // Registered before the PageController group so its catch-all

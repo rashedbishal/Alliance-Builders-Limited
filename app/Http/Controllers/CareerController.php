@@ -8,6 +8,7 @@ use App\Models\Career\JobApplication;
 use App\Models\Career\JobPost;
 use App\Services\ImageOptimizer;
 use App\Services\RichTextSanitizer;
+use App\Services\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -43,6 +44,7 @@ class CareerController extends Controller
             'jobs' => JobPost::open()
                 ->latest()
                 ->get(['id', 'title', 'department', 'location', 'job_type', 'vacancies', 'experience', 'salary', 'deadline', 'description', 'created_at']),
+            'seo' => Seo::page('career'),
         ]);
     }
 

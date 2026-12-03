@@ -14,6 +14,7 @@ use App\Models\Releases\MediaCoverage;
 use App\Models\Visual\Carousel;
 use App\Models\Visual\Gallery;
 use App\Models\Visual\Testimonial;
+use App\Services\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -30,7 +31,7 @@ class PageController extends Controller
         $projects = Project::with('projectType', 'tags', 'details', 'image', 'location')->where('isFeatured', true)->where('project_type_id', '!=', 4)->select('id', 'name', 'address', 'floors', 'size', 'project_id', 'project_type_id', 'location_id', 'slug')->get();
         $testimonials = Testimonial::orderBy('id')->get();
 
-        return Inertia::render('Home', ['carousels' => $carousels, 'locations' => $locations, 'projectTypes' => $projectTypes, 'tags' => $tags, 'projects' => $projects, 'testimonials' => $testimonials, 'homeAbout' => PageContent::get('home_about'), 'companyStats' => PageContent::get('company_stats')]);
+        return Inertia::render('Home', ['carousels' => $carousels, 'locations' => $locations, 'projectTypes' => $projectTypes, 'tags' => $tags, 'projects' => $projects, 'testimonials' => $testimonials, 'homeAbout' => PageContent::get('home_about'), 'companyStats' => PageContent::get('company_stats'), 'seo' => Seo::page('home')]);
     }
 
     public function about()
@@ -45,28 +46,30 @@ class PageController extends Controller
         return Inertia::render('About', [
             'content' => $content,
             'companyStats' => PageContent::get('company_stats'),
+            'seo' => Seo::page('about'),
         ]);
     }
 
     public function services()
     {
-        return Inertia::render('Services');
+        return Inertia::render('Services', ['seo' => Seo::page('services')]);
     }
 
     public function contact()
     {
-        return Inertia::render('Contact');
+        return Inertia::render('Contact', ['seo' => Seo::page('contact')]);
     }
 
     public function directors()
     {
-        return Inertia::render('Directors');
+        return Inertia::render('Directors', ['seo' => Seo::page('directors')]);
     }
 
     public function directorDetails($id)
     {
         return Inertia::render('DirectorDetails', [
             'id' => $id,
+            'seo' => Seo::page('directors', ['title' => 'Director']),
         ]);
     }
 
@@ -86,6 +89,7 @@ class PageController extends Controller
                 'body' => $content['md_message_body'] ?? '',
                 'signoff' => $content['md_message_signoff'] ?? '',
             ],
+            'seo' => Seo::page('managing_director', ! empty($content['md_image']) ? ['image' => asset('storage/about/'.$content['md_image'])] : []),
         ]);
     }
 
@@ -93,17 +97,17 @@ class PageController extends Controller
     {
         $contents = MediaCoverage::with('image')->select('id', 'media_title', 'media_type', 'news_hyperlink', 'isFeatured', DB::raw('DATE(created_at) as created_date'))->get();
 
-        return Inertia::render('Media', ['contents' => $contents]);
+        return Inertia::render('Media', ['contents' => $contents, 'seo' => Seo::page('media')]);
     }
 
     public function gallery()
     {
         $galleries = Gallery::with('images', 'videos')->select('id', 'type')->get();
 
-        return Inertia::render('Gallery', ['galleries' => $galleries]);
+        return Inertia::render('Gallery', ['galleries' => $galleries, 'seo' => Seo::page('gallery')]);
     }
 
-    public function properties()
+    public function properties(Request $request)
     {
         $projectTypes = ProjectType::select('id', 'name')->get();
         // Upcoming first, then Ongoing, then Handover, newest first within each group.
@@ -118,7 +122,15 @@ class PageController extends Controller
             ->sortBy(fn (Project $project) => $statusOrder[$project->projectType?->name] ?? count($statusOrder))
             ->values();
 
-        return Inertia::render('Properties', ['projects' => $projects, 'projectTypes' => $projectTypes]);
+        // /properties, /upcoming, /ongoing and /handover share this page; each gets its own title and description.
+        $seoKey = match ($request->route()?->getName()) {
+            'upcoming-properties' => 'upcoming',
+            'ongoing-properties' => 'ongoing',
+            'handover-properties' => 'handover',
+            default => 'properties',
+        };
+
+        return Inertia::render('Properties', ['projects' => $projects, 'projectTypes' => $projectTypes, 'seo' => Seo::page($seoKey)]);
     }
 
     public function propertyDetails(Project $project)
@@ -128,6 +140,7 @@ class PageController extends Controller
         return Inertia::render('PropertyDetails', [
             'projectDetails' => $projectDetails,
             'allFacilities' => Facility::select('id', 'name')->orderBy('name')->get(),
+            'seo' => Seo::project($projectDetails),
         ]);
     }
 
@@ -143,6 +156,7 @@ class PageController extends Controller
         return Inertia::render('HotelDetails', [
             'projectDetails' => $projectDetails,
             'allFacilities' => Facility::select('id', 'name')->orderBy('name')->get(),
+            'seo' => Seo::project($projectDetails),
         ]);
     }
 
@@ -184,6 +198,7 @@ class PageController extends Controller
         return Inertia::render($component, [
             'title' => $page->title,
             'content' => $page->content,
+            'seo' => Seo::page($slug, ['title' => $page->title, 'description' => $page->content]),
         ]);
     }
 }
