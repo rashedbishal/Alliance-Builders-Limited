@@ -106,7 +106,17 @@ class PageController extends Controller
     public function properties()
     {
         $projectTypes = ProjectType::select('id', 'name')->get();
-        $projects = Project::with('projectType', 'tags', 'details', 'image', 'location')->select('id', 'name', 'address', 'floors', 'size', 'project_id', 'project_type_id', 'location_id', 'slug')->get();
+        // Upcoming first, then Ongoing, then Handover, newest first within each group.
+        // The front end only filters this list per tab, so each tab inherits the
+        // newest-first order. sortBy is stable, so the created_at order survives the grouping.
+        $statusOrder = ['Upcoming' => 0, 'Ongoing' => 1, 'Handover' => 2];
+        $projects = Project::with('projectType', 'tags', 'details', 'image', 'location')
+            ->select('id', 'name', 'address', 'floors', 'size', 'project_id', 'project_type_id', 'location_id', 'slug')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->sortBy(fn (Project $project) => $statusOrder[$project->projectType?->name] ?? count($statusOrder))
+            ->values();
 
         return Inertia::render('Properties', ['projects' => $projects, 'projectTypes' => $projectTypes]);
     }
