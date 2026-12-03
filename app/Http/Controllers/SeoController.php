@@ -7,8 +7,9 @@ use App\Services\Seo;
 use Illuminate\Http\Response;
 
 /**
- * /sitemap.xml and /robots.txt. Both are registered before PageController's
- * `{project:slug}` catch-all so they are not treated as project slugs.
+ * /sitemap.xml, registered before PageController's `{project:slug}` catch-all
+ * so it is not treated as a project slug. robots.txt is a static file in
+ * public/ (Hostinger serves .txt files without reaching Laravel).
  */
 class SeoController extends Controller
 {
@@ -53,27 +54,5 @@ class SeoController extends Controller
         return response()
             ->view('seo.sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
-    }
-
-    public function robots(): Response
-    {
-        $disallow = [
-            // CMS and account pages (the CMS mixes /cms/* with flat paths like /property/add).
-            '/dashboard', '/cms/', '/settings', '/property/', '/media/', '/gallery/', '/popup/',
-            '/facility/', '/tag/', '/testimonial/', '/update/', '/save/', '/destroy/',
-            '/login', '/register', '/forgot-password', '/reset-password', '/confirm-password',
-            '/two-factor-challenge', '/email/', '/logout',
-            '/chatbot', '/error-preview/',
-        ];
-
-        $lines = ['User-agent: *'];
-        foreach ($disallow as $path) {
-            $lines[] = 'Disallow: '.$path;
-        }
-        $lines[] = '';
-        $lines[] = 'Sitemap: '.route('sitemap');
-
-        return response(implode("\n", $lines)."\n")
-            ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 }

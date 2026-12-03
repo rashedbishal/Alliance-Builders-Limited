@@ -1,0 +1,27 @@
+# Served as a static file: Hostinger serves .txt files directly, so a Laravel route can't.
+User-agent: *
+Disallow: /dashboard
+Disallow: /cms/
+Disallow: /settings
+Disallow: /property/
+Disallow: /media/
+Disallow: /gallery/
+Disallow: /popup/
+Disallow: /facility/
+Disallow: /tag/
+Disallow: /testimonial/
+Disallow: /update/
+Disallow: /save/
+Disallow: /destroy/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /confirm-password
+Disallow: /two-factor-challenge
+Disallow: /email/
+Disallow: /logout
+Disallow: /chatbot
+Disallow: /error-preview/
+
+Sitemap: https://alliancebuildersltd.org/sitemap.xml

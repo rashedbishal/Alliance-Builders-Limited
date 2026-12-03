@@ -109,9 +109,8 @@ Route::controller(CareerController::class)->middleware(['auth', 'verified'])->gr
 require __DIR__.'/settings.php';
 
 // ── SEO ──────────────────────────────────────────────────────
-// Before the PageController group so its `{project:slug}` catch-all can't swallow them.
+// Before the PageController group so its `{project:slug}` catch-all can't swallow it.
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
-Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // ── Career (public) ──────────────────────────────────────────
 // Registered before the PageController group so its catch-all

@@ -125,13 +125,13 @@ class SeoTest extends TestCase
 
     public function test_robots_txt_blocks_the_cms_and_points_to_the_sitemap(): void
     {
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertSee('Disallow: /dashboard', false)
-            ->assertSee('Disallow: /cms/', false)
-            ->assertSee('Sitemap: '.url('/sitemap.xml'), false)
-            ->assertDontSee('Disallow: /properties', false);
+        $robots = file_get_contents(public_path('robots.txt'));
+
+        $this->assertStringContainsString("Disallow: /dashboard\n", $robots);
+        $this->assertStringContainsString("Disallow: /cms/\n", $robots);
+        $this->assertStringContainsString("Disallow: /login\n", $robots);
+        $this->assertStringContainsString('Sitemap: https://alliancebuildersltd.org/sitemap.xml', $robots);
+        $this->assertStringNotContainsString('Disallow: /properties', $robots);
     }
 
     public function test_admin_can_save_seo_text_and_over_long_titles_are_rejected(): void
