@@ -57,6 +57,7 @@ const SurroundingsSection = ({
                                 className="relative z-10 aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 shadow-2xl"
                             >
                                 <img
+                                    loading="lazy"
                                     src={areaImages[0]}
                                     alt={`${project.location?.name ?? 'Area'} surroundings`}
                                     className="h-full w-full object-cover"
@@ -72,6 +73,7 @@ const SurroundingsSection = ({
                                 className="absolute -bottom-10 -left-4 z-20 aspect-[3/4] w-[58%] overflow-hidden rounded-2xl border-2 border-primary/40 shadow-2xl sm:-left-8 sm:w-[55%]"
                             >
                                 <img
+                                    loading="lazy"
                                     src={areaImages[1]}
                                     alt={`${project.location?.name ?? 'Area'} highlight`}
                                     className="h-full w-full object-cover"

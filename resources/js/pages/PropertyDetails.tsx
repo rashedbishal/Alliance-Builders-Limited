@@ -273,7 +273,8 @@ const PropertyDetail = () => {
                                             >
                                                 <img
                                                     src={img}
-                                                    alt={`Property view ${index + 1}`}
+                                                    alt={`${projectDetails.name}, view ${index + 1}`}
+                                                    loading="lazy"
                                                     className="h-full w-full object-cover"
                                                 />
                                                 {activeImage === index && (
@@ -708,7 +709,8 @@ const PropertyDetail = () => {
                                             <img
                                                 src={images[0] || primaryImage}
                                                 className="h-full w-full object-cover"
-                                                alt="Main"
+                                                alt={projectDetails.name}
+                                                loading="lazy"
                                             />
                                         </motion.div>
                                         <motion.div
@@ -725,7 +727,8 @@ const PropertyDetail = () => {
                                                         primaryImage
                                                     }
                                                     className="h-full w-full object-cover"
-                                                    alt="Detail"
+                                                    alt={`${projectDetails.name}, detail view`}
+                                                    loading="lazy"
                                                 />
                                             </div>
                                         </motion.div>
@@ -1024,7 +1027,8 @@ const PropertyDetail = () => {
                                                 <img
                                                     src={img}
                                                     className="aspect-4/3 h-full w-full object-cover"
-                                                    alt={`Gallery ${i + 1}`}
+                                                    alt={`${projectDetails.name}, photo ${i + 1}`}
+                                                    loading="lazy"
                                                     draggable={false}
                                                 />
                                                 {/* Subtle gradient overlay */}

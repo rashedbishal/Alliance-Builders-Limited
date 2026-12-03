@@ -8,4 +8,6 @@ export interface SeoProps {
     type: string;
     robots: string;
     site_name: string;
+    /** schema.org JSON-LD graph; null on noindex pages. */
+    schema: Record<string, unknown> | null;
 }

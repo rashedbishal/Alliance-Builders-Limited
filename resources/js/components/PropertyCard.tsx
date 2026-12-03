@@ -67,7 +67,14 @@ const PropertyCard = ({
         <>
             <SavedAnimation show={showSaved} />
             <ScrollAnimation delay={index * 0.01}>
-            <Link href={`${property.slug}`} className="block">
+            <Link
+                href={
+                    property.project_type_id === 4
+                        ? `/hotels-resorts/${property.slug}`
+                        : `/${property.slug}`
+                }
+                className="block"
+            >
                 <div
                     className={`group relative transition-all duration-700 ${
                         hoveredCard === property.id ? 'z-20' : 'z-10'

@@ -1,7 +1,14 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMemo, useState, useEffect } from 'react';
 
-const FloatingGallery = ({ images }: { images: string[] }) => {
+const FloatingGallery = ({
+    images,
+    name = 'Hotel',
+}: {
+    images: string[];
+    /** Hotel name, used in the images' alt text. */
+    name?: string;
+}) => {
     const [currentImageIndices, setCurrentImageIndices] = useState<number[]>([]);
     const [animationType, setAnimationType] = useState<string[]>([]);
 
@@ -168,7 +175,8 @@ const FloatingGallery = ({ images }: { images: string[] }) => {
                                     >
                                         <img
                                             src={currentImage}
-                                            alt={`Gallery ${i + 1}`}
+                                            alt={`${name}, photo ${i + 1}`}
+                                            loading="lazy"
                                             className="w-full h-full object-cover group-hover:brightness-110 transition-all duration-300"
                                         />
                                     </motion.div>

@@ -207,7 +207,7 @@ const About = ({ content, companyStats }: Props) => {
                             </ScrollAnimation>
                             <ScrollAnimation delay={0.2}>
                                 <div className="relative">
-                                    <img src={content?.story_image_url || collage6} alt="Alliance Builders Ltd. project" className="shadow-elegant-xl h-[500px] w-full rounded-2xl object-cover" />
+                                    <img loading="lazy" src={content?.story_image_url || collage6} alt="Alliance Builders Ltd. project" className="shadow-elegant-xl h-[500px] w-full rounded-2xl object-cover" />
                                     <div className="animate-float bg-gradient-elegant shadow-elegant-lg absolute -bottom-2 -left-2 md:-bottom-4 md:-left-4 rounded-2xl p-8 text-primary-foreground">
                                         <div className="mb-2 text-5xl font-bold">{content?.years_value}</div>
                                         <div className="text-lg">{content?.years_label}</div>
@@ -307,7 +307,7 @@ const About = ({ content, companyStats }: Props) => {
                 {/*                <ScrollAnimation key={index} delay={index * 0.1}>*/}
                 {/*                    <Card className="shadow-elegant hover:shadow-elegant-lg group overflow-hidden transition-all duration-500">*/}
                 {/*                        <div className="relative overflow-hidden">*/}
-                {/*                            <img*/}
+                {/*                            <img loading="lazy"*/}
                 {/*                                src={member.image}*/}
                 {/*                                alt={member.name}*/}
                 {/*                                className="h-80 w-full object-cover transition-transform duration-700 group-hover:scale-110"*/}

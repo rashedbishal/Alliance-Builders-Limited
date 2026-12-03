@@ -507,7 +507,10 @@ const HotelDetails = () => {
                         </div>
                     </section>
 
-                    <FloatingGallery images={images} />
+                    <FloatingGallery
+                        images={images}
+                        name={projectDetails.name}
+                    />
 
                     <HotelStats
                         details={projectDetails.details}

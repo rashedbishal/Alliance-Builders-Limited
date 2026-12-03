@@ -37,6 +37,8 @@ export interface ProjectThumb
     floors: string | null;
     size: string | null;
     slug: string;
+    /** 4 = Hotel & Resorts, which live under /hotels-resorts/{slug}. */
+    project_type_id?: number;
     tags?: Tag[] | null;
     details?: Details | null;
     image?: Image | null;

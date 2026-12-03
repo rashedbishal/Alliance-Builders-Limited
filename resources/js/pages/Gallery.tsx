@@ -250,6 +250,7 @@ const Lightbox = ({
                             >
                                 {thumb.type === 'image' ? (
                                     <img
+                                        loading="lazy"
                                         src={thumb.src}
                                         alt=""
                                         className="h-full w-full object-cover"

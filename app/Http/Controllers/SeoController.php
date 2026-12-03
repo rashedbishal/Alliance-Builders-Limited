@@ -44,7 +44,7 @@ class SeoController extends Controller
             ->get()
             ->each(function (Project $project) use (&$urls) {
                 $urls[] = [
-                    'loc' => Seo::project($project)['canonical'],
+                    'loc' => Seo::projectUrl($project),
                     'lastmod' => $project->updated_at?->toAtomString(),
                     'changefreq' => 'weekly',
                 ];

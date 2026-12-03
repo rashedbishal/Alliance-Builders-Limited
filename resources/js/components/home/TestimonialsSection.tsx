@@ -89,6 +89,7 @@ const TestimonialsSection = () => {
               <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
                 {testimonials[currentTestimonial].image ? (
                   <img
+                      loading="lazy"
                     src={testimonials[currentTestimonial].image}
                     alt={testimonials[currentTestimonial].name}
                     className="w-20 h-20 rounded-full border-4 border-accent shadow-elegant object-cover"

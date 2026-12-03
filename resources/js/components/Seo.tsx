@@ -75,6 +75,20 @@ export default function Seo() {
                     content={seo.image}
                 />
             )}
+            {seo.schema && (
+                <script
+                    head-key="schema"
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: jsonLd(seo.schema) }}
+                />
+            )}
         </Head>
     );
+}
+
+/** JSON for a <script> tag, escaped like PHP's JSON_HEX_TAG in app.blade.php. */
+function jsonLd(schema: Record<string, unknown>): string {
+    return JSON.stringify(schema)
+        .replace(/</g, '\\u003C')
+        .replace(/>/g, '\\u003E');
 }

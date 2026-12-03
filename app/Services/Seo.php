@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Config\PageContent;
+use App\Models\Config\SiteSetting;
 use App\Models\Properties\Project;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
@@ -98,6 +99,22 @@ class Seo
         ],
     ];
 
+    /** Office address and social profiles for the Organization schema; keep in sync with components/Footer.tsx. */
+    public const ADDRESS = [
+        'streetAddress' => 'House# 640 (1st Floor), West Kazipara, Mirpur',
+        'addressLocality' => 'Dhaka',
+        'postalCode' => '1216',
+        'addressCountry' => 'BD',
+    ];
+
+    public const SOCIAL_PROFILES = [
+        'https://www.facebook.com/alliancebuilderslimited/',
+        'https://x.com/alliancedhaka',
+        'https://www.instagram.com/allianceconstructionbd/',
+        'https://www.linkedin.com/company/alliance-builders-ltd/',
+        'https://www.youtube.com/@shahid549',
+    ];
+
     /** Pages kept out of search results (and the sitemap): their content is still placeholder. */
     public const NOINDEX_PAGES = ['directors'];
 
@@ -127,15 +144,52 @@ class Seo
                 .($project->address ? ', '.$project->address : ($location ? ' in '.$location : '')).'.';
 
         $title = $project->name.($location && ! Str::contains($project->name, $location) ? ', '.$location : '');
+        $url = self::projectUrl($project);
+        $image = self::absolute(self::filled($meta?->meta_og_image) ?? $project->image?->path);
+        $isHotel = $project->project_type_id === 4;
+
+        $place = array_filter([
+            // Hotels are Hotel; apartment projects (with bedroom details) ApartmentComplex; anything else a generic Place.
+            '@type' => $isHotel ? 'Hotel' : (self::filled($project->details?->bedroom) ? 'ApartmentComplex' : 'Place'),
+            '@id' => $url.'#place',
+            'name' => $project->name,
+            'url' => $url,
+            'description' => self::plain($project->description) ?: null,
+            'image' => $image,
+            'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'streetAddress' => self::filled($project->address),
+                'addressRegion' => $location,
+                'addressCountry' => 'BD',
+            ]),
+            'hasMap' => self::filled($project->google_map_url),
+        ]);
 
         return self::build([
             'title' => $title,
             'description' => $description,
-            'image' => self::filled($meta?->meta_og_image) ?? $project->image?->path,
-            'canonical' => $project->project_type_id === 4
-                ? route('hotel-details', $project->slug)
-                : route('propertyDetails', $project->slug),
+            'image' => $image,
+            'canonical' => $url,
+            'schema' => [
+                $place,
+                [
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+                        ...($isHotel ? [] : [['@type' => 'ListItem', 'position' => 2, 'name' => 'Properties', 'item' => route('properties')]]),
+                        ['@type' => 'ListItem', 'position' => $isHotel ? 2 : 3, 'name' => $project->name, 'item' => $url],
+                    ],
+                ],
+            ],
         ]);
+    }
+
+    /** The one public URL of a project: the hotel route for hotels, the root slug route otherwise. */
+    public static function projectUrl(Project $project): string
+    {
+        return $project->project_type_id === 4
+            ? route('hotel-details', $project->slug)
+            : route('propertyDetails', $project->slug);
     }
 
     /** Shared default: any page that does not set its own `seo` prop is kept out of search results. */
@@ -145,11 +199,17 @@ class Seo
     }
 
     /**
-     * @param  array{title?: string, description?: string|null, image?: string|null, canonical?: string|null, robots?: string, type?: string}  $seo
+     * @param  array{title?: string, description?: string|null, image?: string|null, canonical?: string|null, robots?: string, type?: string, schema?: array}  $seo
      */
     private static function build(array $seo): array
     {
         $title = trim($seo['title'] ?? '');
+        $robots = $seo['robots'] ?? self::INDEX;
+
+        // JSON-LD (schema.org) only on indexable pages: the company on every one, plus any page-specific items.
+        $schema = $robots === self::INDEX
+            ? ['@context' => 'https://schema.org', '@graph' => [self::organization(), ...($seo['schema'] ?? [])]]
+            : null;
 
         return [
             'title' => $title,
@@ -158,9 +218,39 @@ class Seo
             'canonical' => $seo['canonical'] ?? url()->current(),
             'image' => self::absolute($seo['image'] ?? null) ?? self::defaultImage(),
             'type' => $seo['type'] ?? 'website',
-            'robots' => $seo['robots'] ?? self::INDEX,
+            'robots' => $robots,
             'site_name' => self::SITE_NAME,
+            'schema' => $schema,
         ];
+    }
+
+    private static function organization(): array
+    {
+        $settings = SiteSetting::find(1);
+
+        return array_filter([
+            '@type' => 'HomeAndConstructionBusiness',
+            '@id' => route('home').'#organization',
+            'name' => self::SITE_NAME,
+            'alternateName' => 'Alliance Builders Ltd.',
+            'url' => route('home'),
+            'logo' => self::logo(),
+            'image' => self::defaultImage(),
+            'foundingDate' => '2013',
+            'telephone' => self::filled($settings?->header_phone),
+            'email' => self::filled($settings?->footer_email),
+            'address' => ['@type' => 'PostalAddress', ...self::ADDRESS],
+            'sameAs' => self::SOCIAL_PROFILES,
+        ]);
+    }
+
+    private static function logo(): ?string
+    {
+        try {
+            return self::absolute(Vite::asset('resources/js/assets/images/logo/alliance logo.webp'));
+        } catch (\Throwable) {
+            return null; // No Vite manifest (e.g. tests without a build).
+        }
     }
 
     private static function defaultImage(): ?string
@@ -170,11 +260,7 @@ class Seo
             return asset('storage/about/'.$hero);
         }
 
-        try {
-            return self::absolute(Vite::asset('resources/js/assets/images/logo/alliance logo.webp'));
-        } catch (\Throwable) {
-            return null; // No Vite manifest (e.g. tests without a build).
-        }
+        return self::logo();
     }
 
     private static function absolute(?string $url): ?string
@@ -182,6 +268,9 @@ class Seo
         if (! self::filled($url)) {
             return null;
         }
+
+        // Spaces (e.g. in the logo's file name) are not valid in a URL.
+        $url = str_replace(' ', '%20', $url);
 
         return Str::startsWith($url, ['http://', 'https://']) ? $url : url($url);
     }

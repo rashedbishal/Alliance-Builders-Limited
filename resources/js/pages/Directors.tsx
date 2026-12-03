@@ -105,6 +105,7 @@ const Directors = () => {
                                         <Card className="group hover:shadow-elegant-lg cursor-pointer overflow-hidden border-border bg-white backdrop-blur-sm transition-all duration-500 hover:-translate-y-2">
                                             <div className="relative h-80 overflow-hidden">
                                                 <img
+                                                    loading="lazy"
                                                     src={director.image}
                                                     alt={director.name}
                                                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"

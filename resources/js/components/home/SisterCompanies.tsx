@@ -119,6 +119,7 @@ const SisterCompanies: React.FC = () => {
                   {/* 3D Floating Logo */}
                   <div className="my-6 flex h-28 items-center justify-center py-2">
                     <img
+                        loading="lazy"
                       src={company.logo}
                       alt={company.name}
                       className="h-full max-h-24 w-auto object-contain transition-all duration-300 drop-shadow-[0_10px_16px_rgba(13,77,144,0.25)] group-hover:drop-shadow-[0_18px_30px_rgba(13,77,144,0.45)] group-hover:-translate-y-1.5 group-hover:scale-[1.04]"

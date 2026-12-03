@@ -150,4 +150,57 @@ class SeoTest extends TestCase
             ->post(route('page-content-update', ['key' => 'seo']), ['contact' => ['title' => str_repeat('a', Seo::TITLE_MAX + 1)]])
             ->assertSessionHasErrors('contact.title');
     }
+
+    /** Decodes the JSON-LD script tag from a page's server HTML. */
+    private function jsonLd(string $url): ?array
+    {
+        $html = $this->get($url)->assertOk()->getContent();
+
+        if (! preg_match('#<script type="application/ld\+json" inertia="schema">(.*?)</script>#s', $html, $m)) {
+            return null;
+        }
+
+        return json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function test_every_indexable_page_describes_the_company(): void
+    {
+        $graph = $this->jsonLd('/about')['@graph'];
+
+        $this->assertSame('HomeAndConstructionBusiness', $graph[0]['@type']);
+        $this->assertSame(Seo::SITE_NAME, $graph[0]['name']);
+        $this->assertSame('Dhaka', $graph[0]['address']['addressLocality']);
+    }
+
+    public function test_property_page_has_place_and_breadcrumb_schema_and_hotels_are_hotels(): void
+    {
+        $this->project('Alliance Tower', 1, 'Apartments.');
+        $this->project('Sea Pearl', 4, 'A hotel.');
+
+        $graph = collect($this->jsonLd('/alliance-tower')['@graph'])->keyBy('@type');
+        $this->assertSame('Alliance Tower', $graph['Place']['name']);
+        $this->assertSame(url('/alliance-tower'), $graph['Place']['url']);
+        $this->assertSame(
+            ['Home', 'Properties', 'Alliance Tower'],
+            array_column($graph['BreadcrumbList']['itemListElement'], 'name'),
+        );
+
+        $hotel = collect($this->jsonLd('/hotels-resorts/sea-pearl')['@graph'])->keyBy('@type');
+        $this->assertSame('Sea Pearl', $hotel['Hotel']['name']);
+    }
+
+    public function test_schema_text_cannot_close_the_script_tag(): void
+    {
+        $this->project('Alliance Tower', 1, 'Nice </script><script>alert(1)</script> flats');
+
+        $html = $this->get('/alliance-tower')->getContent();
+
+        $this->assertStringNotContainsString('<script>alert(1)', $html);
+        $this->assertNotNull($this->jsonLd('/alliance-tower'));
+    }
+
+    public function test_noindex_pages_have_no_schema(): void
+    {
+        $this->assertNull($this->jsonLd('/login'));
+    }
 }

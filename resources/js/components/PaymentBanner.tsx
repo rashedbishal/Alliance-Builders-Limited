@@ -73,6 +73,7 @@ const PaymentBanner = () => {
                     accepted through SSLCOMMERZ.
                 </DialogDescription>
                 <img
+                    loading="lazy"
                     src={paymentChannels}
                     alt="Payment channels: accepted cards, mobile banking, internet banking and e-wallets. Verified by SSLCOMMERZ"
                     width={1600}

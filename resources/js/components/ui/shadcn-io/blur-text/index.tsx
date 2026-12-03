@@ -16,6 +16,8 @@ interface BlurTextProps {
     easing?: Easing | Easing[]
     onAnimationComplete?: () => void
     stepDuration?: number
+    /** Element to render; use "h1" when the text is the page's main heading. */
+    as?: "p" | "h1" | "h2"
 }
 
 const buildKeyframes = (
@@ -44,6 +46,7 @@ const BlurText: React.FC<BlurTextProps> = ({
                                                easing = (t: number) => t,
                                                onAnimationComplete,
                                                stepDuration = 0.35,
+                                               as: Tag = "p",
                                            }) => {
     const elements = animateBy === "words" ? text.split(" ") : text.split("")
     const [inView, setInView] = useState(false)
@@ -96,7 +99,7 @@ const BlurText: React.FC<BlurTextProps> = ({
     )
 
     return (
-        <p className={`blur-text ${className} flex flex-wrap`} ref={ref}>
+        <Tag className={`blur-text ${className} flex flex-wrap`} ref={ref}>
             {elements.map((segment, index) => {
                 const animateKeyframes = buildKeyframes(fromSnapshot, toSnapshots)
 
@@ -124,7 +127,7 @@ const BlurText: React.FC<BlurTextProps> = ({
                     </motion.span>
                 )
             })}
-        </p>
+        </Tag>
     )
 }
 

@@ -31,6 +31,10 @@
         @if ($seo['image'])
             <meta name="twitter:image" content="{{ $seo['image'] }}" inertia="twitter:image">
         @endif
+        @if (! empty($seo['schema']))
+            {{-- JSON_HEX_TAG escapes < and > so text in the data can't close the script tag. --}}
+            <script type="application/ld+json" inertia="schema">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        @endif
     @endif
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
