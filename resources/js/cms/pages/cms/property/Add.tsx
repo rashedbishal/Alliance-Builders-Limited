@@ -34,7 +34,7 @@ const APARTMENT_DIRECTIONS = [
 ];
 // Size, apartment size, garage size, bedroom and bathroom are free text (max 100 chars, matches the server rule).
 const DETAIL_TEXT_MAX = 100;
-const DESCRIPTION_MAX = 300;
+const DESCRIPTION_MAX = 500;
 const SURROUNDINGS_MAX = 500;
 
 const nextDay = (dateStr: string) => {

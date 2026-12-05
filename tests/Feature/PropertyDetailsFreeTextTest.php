@@ -124,6 +124,19 @@ class PropertyDetailsFreeTextTest extends TestCase
         $this->assertNull($project->refresh()->details->bedroom);
     }
 
+    public function test_description_allows_up_to_500_characters(): void
+    {
+        $project = $this->makeProject();
+
+        $this->update($project, ['description' => str_repeat('a', 500)])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(500, strlen($project->refresh()->description));
+
+        $this->update($project, ['description' => str_repeat('b', 501)])
+            ->assertSessionHasErrors('description');
+        $this->assertSame(str_repeat('a', 500), $project->refresh()->description);
+    }
+
     public function test_overlong_or_non_text_values_are_rejected(): void
     {
         $project = $this->makeProject();

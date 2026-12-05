@@ -59,7 +59,7 @@ class CMSController extends Controller
             'apartment_direction' => 'nullable|in:North,North-East,East,South-East,South,South-West,West,North-West',
             'construction_start_date' => 'nullable|date',
             'handover_date' => 'nullable|date|after:construction_start_date',
-            'description' => 'nullable|string|max:300',
+            'description' => 'nullable|string|max:500',
             'surroundings' => 'nullable|string|max:500',
             'google_map_url' => 'nullable|url|max:2048',
             'youtube_video_id' => ['nullable', 'regex:/^[A-Za-z0-9_-]{11}$/'],
