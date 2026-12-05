@@ -6,11 +6,12 @@ use App\Models\Visual\Gallery;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Visual\Gallery>
+ * @extends Factory<Gallery>
  */
 class GalleryFactory extends Factory
 {
     protected $model = Gallery::class;
+
     /**
      * Define the model's default state.
      *

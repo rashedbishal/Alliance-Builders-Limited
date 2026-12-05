@@ -19,6 +19,7 @@ class OptimizeStaticAssets extends Command
     {
         if (! extension_loaded('gd') || ! function_exists('imagewebp')) {
             $this->error('GD with WebP support is required.');
+
             return self::FAILURE;
         }
 
@@ -48,6 +49,7 @@ class OptimizeStaticAssets extends Command
 
             if (! $srcImage) {
                 $this->warn("Skipped (unreadable): {$file->getRelativePathname()}");
+
                 continue;
             }
 
@@ -87,6 +89,7 @@ class OptimizeStaticAssets extends Command
 
         if (empty($rows)) {
             $this->info('No files above the size threshold were found.');
+
             return self::SUCCESS;
         }
 

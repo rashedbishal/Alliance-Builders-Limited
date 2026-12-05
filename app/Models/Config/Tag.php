@@ -14,7 +14,9 @@ use Illuminate\Support\Str;
 class Tag extends Model
 {
     use HasFactory, HasProjects;
+
     protected $fillable = ['name', 'description'];
+
     public function getRouteKeyName()
     {
         return 'slug';
@@ -29,25 +31,26 @@ class Tag extends Model
         });
     }
 
-    protected function slug() : Attribute
+    protected function slug(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value,
-            set: fn($value) => Str::slug($value),
+            get: fn ($value) => $value,
+            set: fn ($value) => Str::slug($value),
         );
     }
+
     public function resolveRouteBinding($value, $field = null)
     {
         return $this->whereRaw("REPLACE(LOWER(name), ' ', '-') = ?", [$value])->firstOrFail();
     }
 
-    public function projects() : MorphToMany
+    public function projects(): MorphToMany
     {
         return $this->morphedByMany(Project::class, 'taggable', 'taggable', 'tag_id', 'taggable_id', 'id', 'project_id');
     }
 
-    public function metadata() : MorphMany
+    public function metadata(): MorphMany
     {
-        return $this->morphMany( Metadata::class, 'metadatable', 'metadatable_type', 'metadatable_id', 'id');
+        return $this->morphMany(Metadata::class, 'metadatable', 'metadatable_type', 'metadatable_id', 'id');
     }
 }

@@ -13,6 +13,7 @@ class Facility extends Model
     use HasFactory, HasProjects;
 
     protected $fillable = ['name'];
+
     public function projects(): MorphToMany
     {
         return $this->morphedByMany(Project::class, 'facilitable', 'facilitable', 'facility_id', 'facilitable_id', 'id', 'project_id');
