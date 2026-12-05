@@ -55,7 +55,7 @@ const PageBreadcrumb = ({
                 <span className="sr-only">Home</span>
             </Link>
             {items.map((item, i) => (
-                <span key={i} className="flex items-center gap-1.5">
+                <span key={i} className="flex max-w-full min-w-0 items-center gap-1.5">
                     <ChevronRight
                         className={`h-3.5 w-3.5 flex-shrink-0 ${styles.chevron}`}
                     />

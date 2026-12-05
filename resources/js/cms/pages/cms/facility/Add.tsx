@@ -1,12 +1,15 @@
 import { useForm } from '@inertiajs/react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import CMSLayout from '@/cms/layouts/CMSLayout';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface Props {
     facilities: { id: number; name: string }[];
 }
 
 export default function FacilityAdd({ facilities }: Props) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
     });
@@ -109,12 +112,16 @@ export default function FacilityAdd({ facilities }: Props) {
 
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label>
+                        <FieldLabel
+                            value={data.name}
+                            max={limits['facility.name']}
+                        >
                             Facility Name{' '}
                             <span style={{ color: '#FF8080' }}>*</span>
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={limits['facility.name']}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             placeholder="e.g. Swimming Pool, Gym, Parking..."

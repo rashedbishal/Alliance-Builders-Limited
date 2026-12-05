@@ -1,8 +1,11 @@
-import { useState, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
-import CMSLayout from '@/cms/layouts/CMSLayout';
-import { GalleryType } from '@/cms/types/cms';
+import { useState, useRef } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/components/ImageSizeWarning';
+import CMSLayout from '@/cms/layouts/CMSLayout';
+import type { GalleryType } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' ||
@@ -16,14 +19,16 @@ const isAllowedVideo = (file: File) =>
 
 const MAX_IMAGE_SIZE_BYTES = 300 * 1024; // 300 KB limit for images
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB limit for videos
-const MAX_TITLE_LENGTH = 64; // half of images/videos.title column limit (255)
-const MAX_DESCRIPTION_LENGTH = 512; // matches images/videos.description column
 
 interface Props {
   types: GalleryType[];
 }
 
 export default function GalleryAdd({ types }: Props) {
+  const limits = useFieldLimits();
+  const MAX_TITLE_LENGTH = limits['gallery.title'];
+  const MAX_DESCRIPTION_LENGTH = limits['gallery.description'];
+  const imageCheck = useImageSizeCheck(IMAGE_SPECS.gallery);
   const { data, setData, post, processing, errors, reset, setError, clearErrors } = useForm({
     gallery_type: '',
     media_type: '',
@@ -41,6 +46,7 @@ export default function GalleryAdd({ types }: Props) {
   const handleMediaTypeChange = (val: string) => {
     setData('media_type', val);
     setPreview(null);
+    imageCheck.clear();
     clearErrors('gallery_content');
     if (fileRef.current) fileRef.current.value = '';
     if (val === '1') {
@@ -57,6 +63,7 @@ export default function GalleryAdd({ types }: Props) {
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    imageCheck.clear();
 
     if (data.media_type === '1' && !isWebp(file)) {
         setError('gallery_content', 'Only WEBP images are allowed.');
@@ -87,7 +94,10 @@ export default function GalleryAdd({ types }: Props) {
     clearErrors('gallery_content');
     setData('gallery_content', file);
     const url = URL.createObjectURL(file);
-    if (file.type.startsWith('image/')) setPreview({ url, type: 'image' });
+    if (file.type.startsWith('image/')) {
+      setPreview({ url, type: 'image' });
+      imageCheck.check(file);
+    }
     else if (file.type.startsWith('video/')) setPreview({ url, type: 'video' });
   };
 
@@ -98,6 +108,7 @@ export default function GalleryAdd({ types }: Props) {
 
         reset();
         setPreview(null);
+        imageCheck.clear();
         setFileTypeText('WEBP only · Max 300KB');
         setUploadLabel('Upload Image');
 
@@ -171,7 +182,7 @@ export default function GalleryAdd({ types }: Props) {
           </div>
 
           <div className="form-group">
-            <label>Title <span style={{ color: '#FF8080' }}>*</span></label>
+            <FieldLabel value={data.title} max={MAX_TITLE_LENGTH}>Title <span style={{ color: '#FF8080' }}>*</span></FieldLabel>
             <input
               type="text"
               value={data.title}
@@ -180,37 +191,17 @@ export default function GalleryAdd({ types }: Props) {
               maxLength={MAX_TITLE_LENGTH}
               required
             />
-            <p
-              style={{
-                fontSize: '0.72rem',
-                color: data.title.length >= MAX_TITLE_LENGTH ? '#FF8080' : 'var(--muted)',
-                marginTop: 4,
-                textAlign: 'right',
-              }}
-            >
-              {data.title.length} / {MAX_TITLE_LENGTH}
-            </p>
             {errors.title && <p style={{ color: '#FF8080', fontSize: '0.75rem', marginTop: 5 }}>{errors.title}</p>}
           </div>
 
           <div className="form-group">
-            <label>Description</label>
+            <FieldLabel value={data.description} max={MAX_DESCRIPTION_LENGTH}>Description</FieldLabel>
             <textarea
               value={data.description}
               onChange={e => setData('description', e.target.value.slice(0, MAX_DESCRIPTION_LENGTH))}
               placeholder="Enter image description..."
               maxLength={MAX_DESCRIPTION_LENGTH}
             />
-            <p
-              style={{
-                fontSize: '0.72rem',
-                color: data.description.length >= MAX_DESCRIPTION_LENGTH ? '#FF8080' : 'var(--muted)',
-                marginTop: 4,
-                textAlign: 'right',
-              }}
-            >
-              {data.description.length} / {MAX_DESCRIPTION_LENGTH}
-            </p>
             {errors.description && <p style={{ color: '#FF8080', fontSize: '0.75rem', marginTop: 5 }}>{errors.description}</p>}
           </div>
 
@@ -248,6 +239,7 @@ export default function GalleryAdd({ types }: Props) {
               >
                   💡 <strong>Recommended:</strong> 1920 × 1080px (Landscape) or 1080 × 1350px (Portrait) · <strong>Strict Max 300KB</strong> (Target &lt; 150KB) · WEBP format
               </div>
+              <ImageSizeWarning warnings={imageCheck.warnings} />
               {errors.gallery_content && <p style={{ color: '#FF8080', fontSize: '0.75rem', marginTop: 5 }}>{errors.gallery_content}</p>}
             </div>
 

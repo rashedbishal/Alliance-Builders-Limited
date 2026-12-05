@@ -880,15 +880,15 @@ const PropertyDetail = () => {
                                                                     }}
                                                                     className="flex items-center justify-between gap-4 py-4"
                                                                 >
-                                                                    <span className="flex min-w-0 items-center gap-3 text-base text-white/85">
+                                                                    <span className="flex shrink-0 items-center gap-3 text-base text-white/85">
                                                                         <Icon className="h-5 w-5 shrink-0 text-white/60" />
                                                                         <span className="truncate">{spec.label}</span>
                                                                     </span>
                                                                     <span
                                                                         className={
                                                                             muted
-                                                                                ? 'shrink-0 text-right text-sm text-white/40'
-                                                                                : 'shrink-0 text-right text-sm font-semibold text-white'
+                                                                                ? 'min-w-0 text-right text-sm text-white/40 [overflow-wrap:anywhere]'
+                                                                                : 'min-w-0 text-right text-sm font-semibold text-white [overflow-wrap:anywhere]'
                                                                         }
                                                                     >
                                                                         {value}
@@ -907,7 +907,7 @@ const PropertyDetail = () => {
                                         {unitSpecs.map((spec, i) => (
                                             <ScrollAnimation key={i}>
                                                 <div className="group relative flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-4 sm:flex-nowrap sm:py-5">
-                                                    <div className="flex min-w-0 items-center gap-3 sm:gap-6 lg:gap-8">
+                                                    <div className="flex shrink-0 items-center gap-3 sm:gap-6 lg:gap-8">
                                                         <div className="flex flex-shrink-0 flex-col items-start gap-1">
                                                             <span className="font-mono text-[10px] text-sky-400">
                                                                 0{i + 1}
@@ -916,12 +916,12 @@ const PropertyDetail = () => {
                                                                 <spec.icon className="h-4 w-4 text-sky-400 transition-all duration-500 group-hover:text-sky-400 sm:h-5 sm:w-5" />
                                                             </div>
                                                         </div>
-                                                        <h3 className="min-w-0 text-base leading-snug font-light text-white transition-colors group-hover:text-white sm:text-lg lg:text-xl">
+                                                        <h3 className="text-base leading-snug font-light whitespace-nowrap text-white transition-colors group-hover:text-white sm:text-lg lg:text-xl">
                                                             {spec.label}
                                                         </h3>
                                                     </div>
                                                     <span
-                                                        className="min-w-0 flex-1 basis-full text-right text-base leading-snug font-light tracking-tight transition-colors group-hover:text-primary sm:basis-auto sm:text-lg lg:text-xl"
+                                                        className="min-w-0 flex-1 basis-full text-right text-base leading-snug font-light tracking-tight [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:basis-auto sm:text-lg lg:text-xl"
                                                         style={{
                                                             display:
                                                                 '-webkit-box',

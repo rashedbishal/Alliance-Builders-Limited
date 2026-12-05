@@ -20,6 +20,7 @@ use App\Models\Visual\Image;
 use App\Models\Visual\ProjectImage;
 use App\Models\Visual\Testimonial;
 use App\Models\Visual\Video;
+use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Services\RichTextSanitizer;
 use App\Services\Seo;
@@ -51,16 +52,23 @@ class CMSController extends Controller
             'floors' => ['nullable', 'regex:/^G\+[0-9]{1,2}$/'],
             'size' => 'nullable|integer|min:100|max:50000',
             // Free text (e.g. "1,175-1,250 sq ft", "2-3", "Studio"), not just numbers.
-            'apartment_size' => 'nullable|string|max:100',
-            'garage_size' => 'nullable|string|max:100',
-            'bedroom' => 'nullable|string|max:100',
-            'bathroom' => 'nullable|string|max:100',
+            'name' => ['nullable', 'string', FieldLimits::max('property.name')],
+            'address' => ['nullable', 'string', FieldLimits::max('property.address')],
+            'apartment_size' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'garage_size' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'bedroom' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'bathroom' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'balcony' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'kitchen' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'living_dining' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'parking' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'garage_no' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'apartment_direction' => 'nullable|in:North,North-East,East,South-East,South,South-West,West,North-West',
             'construction_start_date' => 'nullable|date',
             'handover_date' => 'nullable|date|after:construction_start_date',
-            'description' => 'nullable|string|max:300',
-            'surroundings' => 'nullable|string|max:500',
-            'google_map_url' => 'nullable|url|max:2048',
+            'description' => ['nullable', 'string', FieldLimits::max('property.description')],
+            'surroundings' => ['nullable', 'string', FieldLimits::max('property.surroundings')],
+            'google_map_url' => ['nullable', 'url', FieldLimits::max('property.google_map_url')],
             'youtube_video_id' => ['nullable', 'regex:/^[A-Za-z0-9_-]{11}$/'],
         ];
     }
@@ -328,8 +336,8 @@ class CMSController extends Controller
         $request->validate([
             'image' => 'nullable|file|mimes:webp',
             'project_id' => 'nullable|exists:projects,id',
-            'property_name' => 'required|string|max:100',
-            'description' => 'required|string|max:150',
+            'property_name' => ['required', 'string', FieldLimits::max('carousel.property_name')],
+            'description' => ['required', 'string', FieldLimits::max('carousel.description')],
         ]);
         switch ($request->input('position')) {
             case '1':
@@ -395,6 +403,7 @@ class CMSController extends Controller
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
             'project_images.*' => 'nullable|file|mimes:webp',
+            'project_id' => ['nullable', 'string', FieldLimits::max('property.project_id')],
         ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages());
 
         try {
@@ -490,7 +499,7 @@ class CMSController extends Controller
             'project_images.*' => 'nullable|file|mimes:webp',
             'project_id_db' => 'required|integer|exists:projects,id',
             'project_id' => [
-                'required', 'string', 'max:255',
+                'required', 'string', FieldLimits::max('property.project_id'),
                 Rule::unique('projects', 'project_id')->ignore($request->input('project_id_db')),
             ],
         ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages() + [
@@ -733,9 +742,9 @@ class CMSController extends Controller
     public function saveMedia(Request $request)
     {
         $request->validate([
-            'media_title' => 'required|string|max:255',
-            'media_type' => 'required|string|max:255',
-            'news_hyperlink' => 'required|string|max:1048|url',
+            'media_title' => ['required', 'string', FieldLimits::max('media.title')],
+            'media_type' => ['required', 'string', FieldLimits::max('media.type')],
+            'news_hyperlink' => ['required', 'string', FieldLimits::max('media.link'), 'url'],
             'image' => 'required|file|mimes:webp',
         ], [
             'media_title.required' => 'Please enter a media title.',
@@ -783,9 +792,9 @@ class CMSController extends Controller
     {
         $request->validate([
             'media_id' => 'required|exists:media_coverages,id',
-            'media_title' => 'required|string|max:255',
-            'media_type' => 'required|string|max:255',
-            'news_hyperlink' => 'required|string|max:1048|url',
+            'media_title' => ['required', 'string', FieldLimits::max('media.title')],
+            'media_type' => ['required', 'string', FieldLimits::max('media.type')],
+            'news_hyperlink' => ['required', 'string', FieldLimits::max('media.link'), 'url'],
             'image' => 'nullable|file|mimes:webp',
         ], [
             'media_id.required' => 'Please select a media entry to edit.',
@@ -864,8 +873,8 @@ class CMSController extends Controller
         $request->validate([
             'gallery_type' => 'required|exists:galleries,id',
             'media_type' => 'required|in:1,2',
-            'title' => 'required|string|max:64',
-            'description' => 'nullable|string|max:512',
+            'title' => ['required', 'string', FieldLimits::max('gallery.title')],
+            'description' => ['nullable', 'string', FieldLimits::max('gallery.description')],
             'gallery_content' => $request->input('media_type') == '1'
                 ? 'required|file|mimes:webp|max:300'
                 : 'required|file|mimes:mp4,mov,avi|max:51200',
@@ -875,8 +884,8 @@ class CMSController extends Controller
             'media_type.required' => 'Please select a media type.',
             'media_type.in' => 'The selected media type is invalid.',
             'title.required' => 'Please enter a title.',
-            'title.max' => 'Title must not exceed 64 characters.',
-            'description.max' => 'Description must not exceed 512 characters.',
+            'title.max' => 'Title must not exceed '.FieldLimits::get('gallery.title').' characters.',
+            'description.max' => 'Description must not exceed '.FieldLimits::get('gallery.description').' characters.',
             'gallery_content.mimes' => $request->input('media_type') == '1'
                 ? 'Only WEBP images are allowed.'
                 : 'Only MP4, MOV, or AVI video files are allowed.',
@@ -1029,12 +1038,12 @@ class CMSController extends Controller
     public function updateSettings(Request $request)
     {
         $request->validate([
-            'header_phone' => 'nullable|string|max:30',
-            'footer_phone' => 'nullable|string|max:30',
-            'footer_email' => 'nullable|email|max:255',
-            'whatsapp_number' => 'nullable|string|max:30',
-            'messenger_link' => 'nullable|string|max:255',
-            'trade_license_number' => 'nullable|string|max:100',
+            'header_phone' => ['nullable', 'string', FieldLimits::max('settings.phone')],
+            'footer_phone' => ['nullable', 'string', FieldLimits::max('settings.phone')],
+            'footer_email' => ['nullable', 'email', FieldLimits::max('settings.email')],
+            'whatsapp_number' => ['nullable', 'string', FieldLimits::max('settings.phone')],
+            'messenger_link' => ['nullable', 'string', FieldLimits::max('settings.messenger_link')],
+            'trade_license_number' => ['nullable', 'string', FieldLimits::max('settings.trade_license')],
         ]);
 
         $settings = SiteSetting::firstOrCreate(['id' => 1]);
@@ -1056,7 +1065,7 @@ class CMSController extends Controller
 
         $request->validate([
             'current_password' => ['required', 'string', 'current_password'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', FieldLimits::max('settings.email'), Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
@@ -1086,7 +1095,7 @@ class CMSController extends Controller
         abort_unless(in_array($slug, LegalPage::SLUGS, true), 404);
 
         $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', FieldLimits::max('legal.title')],
             'content' => ['required', 'string', 'max:100000'],
         ]);
 
@@ -1131,52 +1140,52 @@ class CMSController extends Controller
     {
         abort_unless(in_array($key, PageContent::KEYS, true), 404);
 
-        $text = ['required', 'string', 'max:255'];
-        $long = ['required', 'string', 'max:2000'];
+        $text = ['required', 'string', FieldLimits::max('page.text')];
+        $long = ['required', 'string', FieldLimits::max('page.long')];
 
         $rules = match ($key) {
             'company_stats' => [
                 'stats' => ['required', 'array', 'size:4'],
-                'stats.*.value' => ['required', 'string', 'max:20'],
-                'stats.*.label' => ['required', 'string', 'max:60'],
+                'stats.*.value' => ['required', 'string', FieldLimits::max('page.stat_value')],
+                'stats.*.label' => ['required', 'string', FieldLimits::max('page.stat_label')],
                 'group_stats' => ['required', 'array', 'size:4'],
-                'group_stats.*.value' => ['required', 'string', 'max:20'],
-                'group_stats.*.label' => ['required', 'string', 'max:60'],
+                'group_stats.*.value' => ['required', 'string', FieldLimits::max('page.stat_value')],
+                'group_stats.*.label' => ['required', 'string', FieldLimits::max('page.stat_label')],
             ],
             'about_page' => [
                 'hero_title' => $text,
                 'hero_subtitle' => $long,
-                'hero_credentials' => ['nullable', 'string', 'max:255'],
+                'hero_credentials' => ['nullable', 'string', FieldLimits::max('page.text')],
                 'hero_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
                 'story_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
                 'story_heading' => $text,
                 'story_paragraphs' => ['required', 'array', 'size:2'],
                 'story_paragraphs.*' => $long,
-                'years_value' => ['required', 'string', 'max:20'],
-                'years_label' => ['required', 'string', 'max:60'],
+                'years_value' => ['required', 'string', FieldLimits::max('page.stat_value')],
+                'years_label' => ['required', 'string', FieldLimits::max('page.stat_label')],
                 'values_heading' => $text,
                 'values_intro' => $long,
                 'values' => ['required', 'array', 'size:3'],
                 'values.*.title' => $text,
                 'values.*.description' => $long,
                 'md_title' => $text,
-                'md_name' => ['nullable', 'string', 'max:255'],
+                'md_name' => ['nullable', 'string', FieldLimits::max('page.text')],
                 'md_summary' => $long,
                 'md_image_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
                 'cta_heading' => $text,
                 'cta_text' => $long,
-                'md_message_heading' => ['nullable', 'string', 'max:120'],
-                'md_message_greeting' => ['nullable', 'string', 'max:255'],
-                'md_message_body' => ['nullable', 'string', 'max:6000'],
-                'md_message_signoff' => ['nullable', 'string', 'max:60'],
+                'md_message_heading' => ['nullable', 'string', FieldLimits::max('page.md_message_heading')],
+                'md_message_greeting' => ['nullable', 'string', FieldLimits::max('page.text')],
+                'md_message_body' => ['nullable', 'string', FieldLimits::max('page.md_message_body')],
+                'md_message_signoff' => ['nullable', 'string', FieldLimits::max('page.md_message_signoff')],
             ],
             'seo' => collect(Seo::PAGES)->keys()->flatMap(fn (string $page) => [
                 $page => ['nullable', 'array'],
-                "{$page}.title" => ['nullable', 'string', 'max:'.Seo::TITLE_MAX],
-                "{$page}.description" => ['nullable', 'string', 'max:'.Seo::DESCRIPTION_MAX],
+                "{$page}.title" => ['nullable', 'string', FieldLimits::max('page.seo_title')],
+                "{$page}.description" => ['nullable', 'string', FieldLimits::max('page.seo_description')],
             ])->all(),
             'home_about' => [
-                'hero_headline' => ['nullable', 'string', 'max:120'],
+                'hero_headline' => ['nullable', 'string', FieldLimits::max('page.hero_headline')],
                 'heading' => $text,
                 'intro' => $long,
                 'services' => ['required', 'array', 'size:4'],
@@ -1185,7 +1194,7 @@ class CMSController extends Controller
                 'why_heading' => $text,
                 'why_text' => $long,
                 'features' => ['required', 'array', 'size:4'],
-                'features.*.stat' => ['required', 'string', 'max:30'],
+                'features.*.stat' => ['required', 'string', FieldLimits::max('page.feature_stat')],
                 'features.*.title' => $text,
                 'features.*.description' => $long,
                 'cta_heading' => $text,
@@ -1251,12 +1260,12 @@ class CMSController extends Controller
     public function storeTestimonial(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:100',
-            'role' => 'nullable|string|max:100',
-            'company' => 'nullable|string|max:100',
+            'name' => ['required', 'string', FieldLimits::max('testimonial.name')],
+            'role' => ['nullable', 'string', FieldLimits::max('testimonial.role')],
+            'company' => ['nullable', 'string', FieldLimits::max('testimonial.company')],
             'rating' => 'required|integer|min:1|max:5',
-            'quote' => 'required|string|max:1000',
-            'property_type' => 'nullable|string|max:100',
+            'quote' => ['required', 'string', FieldLimits::max('testimonial.quote')],
+            'property_type' => ['nullable', 'string', FieldLimits::max('testimonial.property_type')],
             'image' => 'nullable|file|mimes:webp',
         ]);
 
@@ -1290,12 +1299,12 @@ class CMSController extends Controller
     {
         $request->validate([
             'testimonial_id' => 'required|exists:testimonials,id',
-            'name' => 'required|string|max:100',
-            'role' => 'nullable|string|max:100',
-            'company' => 'nullable|string|max:100',
+            'name' => ['required', 'string', FieldLimits::max('testimonial.name')],
+            'role' => ['nullable', 'string', FieldLimits::max('testimonial.role')],
+            'company' => ['nullable', 'string', FieldLimits::max('testimonial.company')],
             'rating' => 'required|integer|min:1|max:5',
-            'quote' => 'required|string|max:1000',
-            'property_type' => 'nullable|string|max:100',
+            'quote' => ['required', 'string', FieldLimits::max('testimonial.quote')],
+            'property_type' => ['nullable', 'string', FieldLimits::max('testimonial.property_type')],
             'image' => 'nullable|file|mimes:webp',
         ]);
 
@@ -1365,7 +1374,7 @@ class CMSController extends Controller
     public function facilityStore(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', FieldLimits::max('facility.name')],
         ]);
 
         Facility::create(['name' => $request->name]);
@@ -1403,7 +1412,7 @@ class CMSController extends Controller
     {
         $request->validate([
             'id' => 'required|exists:facilities,id',
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', FieldLimits::max('facility.name')],
         ]);
 
         Facility::findOrFail($request->id)->update(['name' => $request->name]);
@@ -1438,8 +1447,8 @@ class CMSController extends Controller
     public function tagStore(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:tags,name',
-            'description' => 'nullable|string|max:1048',
+            'name' => ['required', 'string', FieldLimits::max('tag.name'), 'unique:tags,name'],
+            'description' => ['nullable', 'string', FieldLimits::max('tag.description')],
         ]);
 
         Tag::create([
@@ -1482,8 +1491,8 @@ class CMSController extends Controller
     {
         $request->validate([
             'id' => 'required|exists:tags,id',
-            'name' => 'required|string|max:255|unique:tags,name,'.$request->id,
-            'description' => 'nullable|string|max:1048',
+            'name' => ['required', 'string', FieldLimits::max('tag.name'), 'unique:tags,name,'.$request->id],
+            'description' => ['nullable', 'string', FieldLimits::max('tag.description')],
         ]);
 
         Tag::findOrFail($request->id)->update([

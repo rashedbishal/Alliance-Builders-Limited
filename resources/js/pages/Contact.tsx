@@ -11,15 +11,18 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { route } from 'ziggy-js';
+import CharCounter from '@/components/CharCounter';
 import MapComponent from '@/components/MapComponent';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import ScrollAnimation from '@/components/ScrollAnimation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 import AppLayout from '@/layouts/AppLayout';
 
 const Contact = () => {
+    const limits = useFieldLimits();
     const [showSuccess, setShowSuccess] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -260,6 +263,7 @@ const Contact = () => {
                                                 </label>
                                                 <input
                                                     type="text"
+                                                    maxLength={limits['contact.name']}
                                                     value={data.name}
                                                     onChange={(e) =>
                                                         setData(
@@ -271,11 +275,14 @@ const Contact = () => {
                                                     placeholder="John Doe"
                                                     required
                                                 />
-                                                {errors.name && (
-                                                    <p className="text-xs text-red-400">
-                                                        {errors.name}
-                                                    </p>
-                                                )}
+                                                <div className="flex items-start justify-between gap-4">
+                                                    {errors.name && (
+                                                        <p className="text-xs text-red-400">
+                                                            {errors.name}
+                                                        </p>
+                                                    )}
+                                                    <CharCounter value={data.name} max={limits['contact.name']} />
+                                                </div>
                                             </div>
                                             <div className="space-y-2">
                                                 <label className="block text-xs font-semibold tracking-wider text-white/40 uppercase">
@@ -283,6 +290,7 @@ const Contact = () => {
                                                 </label>
                                                 <input
                                                     type="email"
+                                                    maxLength={limits['contact.email']}
                                                     value={data.email}
                                                     onChange={(e) =>
                                                         setData(
@@ -294,11 +302,14 @@ const Contact = () => {
                                                     placeholder="john@example.com"
                                                     required
                                                 />
-                                                {errors.email && (
-                                                    <p className="text-xs text-red-400">
-                                                        {errors.email}
-                                                    </p>
-                                                )}
+                                                <div className="flex items-start justify-between gap-4">
+                                                    {errors.email && (
+                                                        <p className="text-xs text-red-400">
+                                                            {errors.email}
+                                                        </p>
+                                                    )}
+                                                    <CharCounter value={data.email} max={limits['contact.email']} />
+                                                </div>
                                             </div>
                                         </div>
 
@@ -309,6 +320,7 @@ const Contact = () => {
                                             </label>
                                             <input
                                                 type="tel"
+                                                maxLength={limits['contact.phone']}
                                                 value={data.phone}
                                                 onChange={(e) =>
                                                     setData(
@@ -320,11 +332,14 @@ const Contact = () => {
                                                 placeholder="+880 19XX XXX XXX"
                                                 required
                                             />
-                                            {errors.phone && (
-                                                <p className="text-xs text-red-400">
-                                                    {errors.phone}
-                                                </p>
-                                            )}
+                                            <div className="flex items-start justify-between gap-4">
+                                                {errors.phone && (
+                                                    <p className="text-xs text-red-400">
+                                                        {errors.phone}
+                                                    </p>
+                                                )}
+                                                <CharCounter value={data.phone} max={limits['contact.phone']} />
+                                            </div>
                                         </div>
 
                                         {/* Message */}
@@ -334,6 +349,7 @@ const Contact = () => {
                                             </label>
                                             <textarea
                                                 rows={6}
+                                                maxLength={limits['contact.message']}
                                                 value={data.message}
                                                 onChange={(e) =>
                                                     setData(
@@ -345,11 +361,14 @@ const Contact = () => {
                                                 placeholder="Tell us more about what you're looking for..."
                                                 required
                                             />
-                                            {errors.message && (
-                                                <p className="text-xs text-red-400">
-                                                    {errors.message}
-                                                </p>
-                                            )}
+                                            <div className="flex items-start justify-between gap-4">
+                                                {errors.message && (
+                                                    <p className="text-xs text-red-400">
+                                                        {errors.message}
+                                                    </p>
+                                                )}
+                                                <CharCounter value={data.message} max={limits['contact.message']} />
+                                            </div>
                                         </div>
 
                                         {/* Submit */}

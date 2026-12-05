@@ -1,11 +1,14 @@
 import { useForm } from '@inertiajs/react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import CMSLayout from '@/cms/layouts/CMSLayout';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface Props {
     tags: { id: number; name: string; description?: string }[];
 }
 export default function TagAdd({ tags }: Props) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         description: '',
@@ -126,11 +129,12 @@ export default function TagAdd({ tags }: Props) {
 
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label>
+                        <FieldLabel value={data.name} max={limits['tag.name']}>
                             Tag Name <span style={{ color: '#FF8080' }}>*</span>
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={limits['tag.name']}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             placeholder="e.g. Luxury, Affordable, Commercial..."
@@ -158,7 +162,10 @@ export default function TagAdd({ tags }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>
+                        <FieldLabel
+                            value={data.description}
+                            max={limits['tag.description']}
+                        >
                             Description{' '}
                             <span
                                 style={{
@@ -168,8 +175,9 @@ export default function TagAdd({ tags }: Props) {
                             >
                                 (optional)
                             </span>
-                        </label>
+                        </FieldLabel>
                         <textarea
+                            maxLength={limits['tag.description']}
                             value={data.description}
                             onChange={(e) =>
                                 setData('description', e.target.value)

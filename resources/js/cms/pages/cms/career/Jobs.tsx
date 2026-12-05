@@ -1,9 +1,11 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import RichTextEditor from '@/cms/components/RichTextEditor';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { JobPost } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface Props {
     jobs: JobPost[];
@@ -69,6 +71,7 @@ function JobForm({
     onDone?: () => void;
 }) {
     const isEdit = !!job;
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors, clearErrors, reset } =
         useForm<FormFields>({
             job_post_id: job?.id ?? null,
@@ -105,13 +108,16 @@ function JobForm({
         <form onSubmit={handleSubmit}>
             <div className="form-row cols-3">
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.title}
+                        max={limits['career.job_text']}
+                    >
                         Job Title <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
-                        maxLength={255}
+                        maxLength={limits['career.job_text']}
                         value={data.title}
                         onChange={(e) => set('title', e.target.value)}
                         placeholder="e.g. Site Engineer (Civil)"
@@ -119,13 +125,16 @@ function JobForm({
                     <FieldError message={errors.title} />
                 </div>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.department}
+                        max={limits['career.job_text']}
+                    >
                         Department <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
-                        maxLength={255}
+                        maxLength={limits['career.job_text']}
                         value={data.department}
                         onChange={(e) => set('department', e.target.value)}
                         placeholder="e.g. Engineering"
@@ -133,13 +142,16 @@ function JobForm({
                     <FieldError message={errors.department} />
                 </div>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.location}
+                        max={limits['career.job_text']}
+                    >
                         Location <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
-                        maxLength={255}
+                        maxLength={limits['career.job_text']}
                         value={data.location}
                         onChange={(e) => set('location', e.target.value)}
                         placeholder="e.g. Dhaka Head Office"
@@ -185,13 +197,16 @@ function JobForm({
                     <FieldError message={errors.vacancies} />
                 </div>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.experience}
+                        max={limits['career.job_text']}
+                    >
                         Experience <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
-                        maxLength={255}
+                        maxLength={limits['career.job_text']}
                         value={data.experience}
                         onChange={(e) => set('experience', e.target.value)}
                         placeholder="e.g. 3-5 years"
@@ -199,13 +214,16 @@ function JobForm({
                     <FieldError message={errors.experience} />
                 </div>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.salary}
+                        max={limits['career.job_text']}
+                    >
                         Salary <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
-                        maxLength={255}
+                        maxLength={limits['career.job_text']}
                         value={data.salary}
                         onChange={(e) => set('salary', e.target.value)}
                         placeholder="e.g. Negotiable"
@@ -233,15 +251,18 @@ function JobForm({
                     <FieldError message={errors.deadline} />
                 </div>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.notification_email}
+                        max={limits['career.email']}
+                    >
                         Notification Email{' '}
                         <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="email"
                         required
                         inputMode="email"
-                        maxLength={255}
+                        maxLength={limits['career.email']}
                         value={data.notification_email}
                         onChange={(e) =>
                             set('notification_email', e.target.value)

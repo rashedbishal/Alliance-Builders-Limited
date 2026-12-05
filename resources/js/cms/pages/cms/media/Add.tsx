@@ -1,7 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { useState, useRef } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' ||
@@ -10,6 +13,8 @@ const isWebp = (file: File) =>
 const MAX_SIZE_BYTES = 300 * 1024; // 300 KB limit
 
 export default function MediaAdd() {
+  const limits = useFieldLimits();
+  const imageCheck = useImageSizeCheck(IMAGE_SPECS.media);
   const { data, setData, post, processing, errors, reset, setError, clearErrors } = useForm({
     media_title: '',
     media_type: '',
@@ -27,12 +32,14 @@ export default function MediaAdd() {
     if (!file) return;
 
     if (!isWebp(file)) {
+        imageCheck.clear();
         setError('image', 'Only WEBP images are allowed.');
         e.target.value = '';
         return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
+        imageCheck.clear();
         const fileSizeKb = Math.round(file.size / 1024);
         setError('image', `File size is ${fileSizeKb}KB. Maximum allowed image size is 300KB (aim for < 100KB for fast web load times).`);
         e.target.value = '';
@@ -42,6 +49,7 @@ export default function MediaAdd() {
     clearErrors('image');
     setData('image', file);
     setPreview(URL.createObjectURL(file));
+    imageCheck.check(file);
   };
 
     const handleReset = () => {
@@ -51,6 +59,7 @@ export default function MediaAdd() {
 
         reset();
         setPreview(null);
+        imageCheck.clear();
 
         if (fileRef.current) {
             fileRef.current.value = '';
@@ -92,9 +101,10 @@ export default function MediaAdd() {
         <form onSubmit={handleSubmit}>
           <div className="form-row cols-2">
             <div className="form-group">
-              <label>Media Title <span style={{ color: '#FF8080' }}>*</span></label>
+              <FieldLabel value={data.media_title} max={limits['media.title']}>Media Title <span style={{ color: '#FF8080' }}>*</span></FieldLabel>
               <input
                 type="text"
+                maxLength={limits['media.title']}
                 value={data.media_title}
                 onChange={e => setData('media_title', e.target.value)}
                 placeholder="Enter media title..."
@@ -104,9 +114,10 @@ export default function MediaAdd() {
             </div>
 
             <div className="form-group">
-              <label>Media Type <span style={{ color: '#FF8080' }}>*</span></label>
+              <FieldLabel value={data.media_type} max={limits['media.type']}>Media Type <span style={{ color: '#FF8080' }}>*</span></FieldLabel>
               <input
                 type="text"
+                maxLength={limits['media.type']}
                 value={data.media_type}
                 onChange={e => setData('media_type', e.target.value)}
                 placeholder="Enter media type..."
@@ -117,9 +128,10 @@ export default function MediaAdd() {
           </div>
 
           <div className="form-group">
-            <label>Hyperlink <span style={{ color: '#FF8080' }}>*</span></label>
+            <FieldLabel value={data.news_hyperlink} max={limits['media.link']}>Hyperlink <span style={{ color: '#FF8080' }}>*</span></FieldLabel>
             <input
               type="url"
+              maxLength={limits['media.link']}
               value={data.news_hyperlink}
               onChange={e => setData('news_hyperlink', e.target.value)}
               placeholder="https://example.com/article..."
@@ -173,6 +185,7 @@ export default function MediaAdd() {
               >
                   💡 <strong>Recommended:</strong> 1200 × 630px · <strong>Strict Max 300KB</strong> (Target &lt; 100KB) · WEBP format
               </div>
+              <ImageSizeWarning warnings={imageCheck.warnings} />
               {errors.image && <p style={{ color: '#FF8080', fontSize: '0.75rem', marginTop: 5 }}>{errors.image}</p>}
             </div>
 

@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState, useRef } from 'react';
 import { route } from 'ziggy-js';
+import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { Popup } from '@/cms/types/cms';
 
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function PopupIndex({ popup }: Props) {
+  const imageCheck = useImageSizeCheck(IMAGE_SPECS.popup);
   const { data, setData, post, processing, errors, setError, clearErrors } = useForm({
     isEnabled: popup.isEnabled ? '1' : '0',
     image: null as File | null,
@@ -33,6 +35,7 @@ export default function PopupIndex({ popup }: Props) {
     if (!file) return;
 
     if (!isWebp(file)) {
+        imageCheck.clear();
         setError('image', 'Only WEBP images are allowed.');
         e.target.value = '';
         return;
@@ -40,6 +43,7 @@ export default function PopupIndex({ popup }: Props) {
 
     if (file.size > MAX_SIZE_BYTES) {
         const fileSizeKb = Math.round(file.size / 1024);
+        imageCheck.clear();
         setError('image', `File size is ${fileSizeKb}KB. Maximum allowed file size is 300KB (aim for < 150KB for fast loads).`);
         e.target.value = '';
         return;
@@ -48,6 +52,7 @@ export default function PopupIndex({ popup }: Props) {
     clearErrors('image');
     setData('image', file);
     setPreview(URL.createObjectURL(file));
+    imageCheck.check(file);
   };
 
   const handleToggle = () => {
@@ -128,6 +133,7 @@ export default function PopupIndex({ popup }: Props) {
               >
                   💡 <strong>Recommended:</strong> 800 × 800px or 600 × 800px · <strong>Strict Max 300KB</strong> (Target &lt; 150KB) · WEBP format
               </div>
+              <ImageSizeWarning warnings={imageCheck.warnings} />
               {errors.image && <p style={{ color: '#FF8080', fontSize: '0.75rem', marginTop: 5 }}>{errors.image}</p>}
             </div>
 

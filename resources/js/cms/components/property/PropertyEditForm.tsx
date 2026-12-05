@@ -1,8 +1,11 @@
 import { useForm } from '@inertiajs/react';
 import { useState, useRef, useEffect } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/components/ImageSizeWarning';
 import { EditItemMissing } from '@/cms/components/ManageList';
 import type { ProjectType, Location, Facility, Tag, Project } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' ||
@@ -32,12 +35,9 @@ const APARTMENT_DIRECTIONS = [
   'North', 'North-East', 'East', 'South-East',
   'South', 'South-West', 'West', 'North-West',
 ];
-// Apartment size, garage size, bedroom and bathroom are free text (max 100 chars, matches the server rule).
-const DETAIL_TEXT_MAX = 100;
+// Apartment size, garage size, bedroom and bathroom are free text (length limit: FieldLimits 'property.detail').
 const SQFT_MIN = 100;
 const SQFT_MAX = 50000;
-const DESCRIPTION_MAX = 300;
-const SURROUNDINGS_MAX = 500;
 
 const nextDay = (dateStr: string) => {
   if (!dateStr) return undefined;
@@ -69,6 +69,9 @@ interface Props {
 }
 
 export default function PropertyEditForm({ projectId, types, locations, facilities, tags, onSaved, onBack }: Props) {
+    const limits = useFieldLimits();
+    const thumbCheck = useImageSizeCheck(IMAGE_SPECS.propertyThumbnail);
+    const galleryCheck = useImageSizeCheck(IMAGE_SPECS.propertyGallery);
   const [loadingData, setLoadingData] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -223,6 +226,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
     if (!file) return;
 
     if (!isWebp(file)) {
+        thumbCheck.clear();
         setError('thumbnail', 'Only WEBP images are allowed.');
         e.target.value = '';
         return;
@@ -230,6 +234,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
 
     if (file.size > 300 * 1024) {
         const fileSizeKb = Math.round(file.size / 1024);
+        thumbCheck.clear();
         setError('thumbnail', `File size is ${fileSizeKb}KB. Maximum allowed thumbnail size is 300KB (aim for < 150KB).`);
         e.target.value = '';
         return;
@@ -238,6 +243,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
     clearErrors('thumbnail');
     setData('thumbnail', file);
     setThumbPreview(URL.createObjectURL(file));
+    thumbCheck.check(file);
   };
 
   const handleProjectImages = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -245,6 +251,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
     const rejected = files.some(f => !isWebp(f));
 
     if (rejected) {
+        galleryCheck.clear();
         setError('project_images', 'Only WEBP images are allowed.');
         e.target.value = '';
         return;
@@ -252,6 +259,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
 
     const overSized = files.find(f => f.size > 2048 * 1024);
     if (overSized) {
+        galleryCheck.clear();
         setError('project_images', 'One or more images exceed the 2048KB limit. Please compress project gallery WEBP images.');
         e.target.value = '';
         return;
@@ -260,10 +268,12 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
     clearErrors('project_images');
     setData('project_images', files);
     setProjectImagePreviews(files.map(f => URL.createObjectURL(f)));
+    galleryCheck.check(files);
   };
 
   const removeProjectImage = (index: number) => {
     URL.revokeObjectURL(projectImagePreviews[index]);
+    galleryCheck.check(data.project_images.filter((_, i) => i !== index));
     setData('project_images', data.project_images.filter((_, i) => i !== index));
     setProjectImagePreviews(prev => prev.filter((_, i) => i !== index));
   };
@@ -324,11 +334,12 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
 
                       <div className="form-row cols-2">
                           <div className="form-group">
-                              <label>
+                              <FieldLabel value={data.name} max={limits['property.name']}>
                                   Project Name{' '}
                                   <span style={{ color: '#FF8080' }}>*</span>
-                              </label>
+                              </FieldLabel>
                               <input
+                                  maxLength={limits['property.name']}
                                   type="text"
                                   value={data.name}
                                   onChange={(e) =>
@@ -348,11 +359,12 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               )}
                           </div>
                           <div className="form-group">
-                              <label>
+                              <FieldLabel value={data.project_id} max={limits['property.project_id']}>
                                   Project ID{' '}
                                   <span style={{ color: '#FF8080' }}>*</span>
-                              </label>
+                              </FieldLabel>
                               <input
+                                  maxLength={limits['property.project_id']}
                                   type="text"
                                   value={data.project_id}
                                   onChange={(e) =>
@@ -415,8 +427,9 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                       </div>
 
                       <div className="form-group">
-                          <label>Address</label>
+                          <FieldLabel value={data.address} max={limits['property.address']}>Address</FieldLabel>
                           <input
+                              maxLength={limits['property.address']}
                               type="text"
                               value={data.address}
                               onChange={(e) =>
@@ -558,8 +571,9 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                       </div>
 
                       <div className="form-group">
-                          <label>Google Map Embed URL</label>
+                          <FieldLabel value={data.google_map_url} max={limits['property.google_map_url']}>Google Map Embed URL</FieldLabel>
                           <input
+                              maxLength={limits['property.google_map_url']}
                               type="url"
                               value={data.google_map_url}
                               onChange={(e) =>
@@ -569,31 +583,25 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                           <FieldError message={errors.google_map_url} />
                       </div>
                       <div className="form-group">
-                          <label>Description</label>
+                          <FieldLabel value={data.description} max={limits['property.description']}>Description</FieldLabel>
                           <textarea
                               value={data.description}
-                              maxLength={DESCRIPTION_MAX}
+                              maxLength={limits['property.description']}
                               onChange={(e) =>
                                   setData('description', e.target.value)
                               }
                           />
-                          <p style={{ color: 'var(--muted)', fontSize: '0.72rem', marginTop: 5, textAlign: 'right' }}>
-                              {data.description.length}/{DESCRIPTION_MAX}
-                          </p>
                           <FieldError message={errors.description} />
                       </div>
                       <div className="form-group">
-                          <label>Surroundings</label>
+                          <FieldLabel value={data.surroundings} max={limits['property.surroundings']}>Surroundings</FieldLabel>
                           <textarea
                               value={data.surroundings}
-                              maxLength={SURROUNDINGS_MAX}
+                              maxLength={limits['property.surroundings']}
                               onChange={(e) =>
                                   setData('surroundings', e.target.value)
                               }
                           />
-                          <p style={{ color: 'var(--muted)', fontSize: '0.72rem', marginTop: 5, textAlign: 'right' }}>
-                              {data.surroundings.length}/{SURROUNDINGS_MAX}
-                          </p>
                           <FieldError message={errors.surroundings} />
                       </div>
                   </div>
@@ -614,10 +622,10 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                       </div>
                       <div className="form-row cols-3">
                           <div className="form-group">
-                              <label>Apartment Size</label>
+                              <FieldLabel value={(data as any).apartment_size} max={limits['property.detail']}>Apartment Size</FieldLabel>
                               <input
                                   type="text"
-                                  maxLength={DETAIL_TEXT_MAX}
+                                  maxLength={limits['property.detail']}
                                   value={(data as any).apartment_size}
                                   onChange={(e) =>
                                       setData('apartment_size' as any, e.target.value)
@@ -627,10 +635,10 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               <FieldError message={errors.apartment_size} />
                           </div>
                           <div className="form-group">
-                              <label>Bedroom</label>
+                              <FieldLabel value={data.bedroom} max={limits['property.detail']}>Bedroom</FieldLabel>
                               <input
                                   type="text"
-                                  maxLength={DETAIL_TEXT_MAX}
+                                  maxLength={limits['property.detail']}
                                   value={data.bedroom}
                                   onChange={(e) =>
                                       setData('bedroom', e.target.value)
@@ -640,10 +648,10 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               <FieldError message={errors.bedroom} />
                           </div>
                           <div className="form-group">
-                              <label>Bathroom</label>
+                              <FieldLabel value={data.bathroom} max={limits['property.detail']}>Bathroom</FieldLabel>
                               <input
                                   type="text"
-                                  maxLength={DETAIL_TEXT_MAX}
+                                  maxLength={limits['property.detail']}
                                   value={data.bathroom}
                                   onChange={(e) =>
                                       setData('bathroom', e.target.value)
@@ -658,8 +666,9 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               { key: 'living_dining', label: 'Living/Dining' },
                           ].map(({ key, label }) => (
                               <div className="form-group" key={key}>
-                                  <label>{label}</label>
+                                  <FieldLabel value={(data as any)[key]} max={limits['property.detail']}>{label}</FieldLabel>
                                   <input
+                                      maxLength={limits['property.detail']}
                                       type="text"
                                       value={(data as any)[key]}
                                       onChange={(e) =>
@@ -675,8 +684,9 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               { key: 'garage_no', label: 'Garage No.' },
                           ].map(({ key, label }) => (
                               <div className="form-group" key={key}>
-                                  <label>{label}</label>
+                                  <FieldLabel value={(data as any)[key]} max={limits['property.detail']}>{label}</FieldLabel>
                                   <input
+                                      maxLength={limits['property.detail']}
                                       type="text"
                                       value={(data as any)[key]}
                                       onChange={(e) =>
@@ -686,10 +696,10 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                               </div>
                           ))}
                           <div className="form-group">
-                              <label>Garage Size</label>
+                              <FieldLabel value={data.garage_size} max={limits['property.detail']}>Garage Size</FieldLabel>
                               <input
                                   type="text"
-                                  maxLength={DETAIL_TEXT_MAX}
+                                  maxLength={limits['property.detail']}
                                   value={data.garage_size}
                                   onChange={(e) =>
                                       setData('garage_size', e.target.value)
@@ -878,6 +888,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                                       Recommended 1200 × 1600 px (3:4 portrait) · Min 750 × 1000 px
                                   </p>
                               </div>
+                              <ImageSizeWarning warnings={thumbCheck.warnings} />
                               {errors.thumbnail && (
                                   <p
                                       style={{
@@ -1058,6 +1069,7 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                                   Recommended 1920 × 1080 px (16:9 landscape) · Keep the subject centred
                               </p>
                           </div>
+                          <ImageSizeWarning warnings={galleryCheck.warnings} />
                           {errors.project_images && (
                               <p
                                   style={{

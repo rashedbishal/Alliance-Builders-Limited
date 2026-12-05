@@ -14,6 +14,7 @@ use App\Models\Releases\MediaCoverage;
 use App\Models\Visual\Carousel;
 use App\Models\Visual\Gallery;
 use App\Models\Visual\Testimonial;
+use App\Services\FieldLimits;
 use App\Services\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -163,10 +164,10 @@ class PageController extends Controller
     public function storeContact(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:50',
-            'message' => 'required|string|max:5000',
+            'name' => ['required', 'string', FieldLimits::max('contact.name')],
+            'email' => ['required', 'email', FieldLimits::max('contact.email')],
+            'phone' => ['required', 'string', FieldLimits::max('contact.phone')],
+            'message' => ['required', 'string', FieldLimits::max('contact.message')],
         ]);
 
         Contact::create($request->only('name', 'email', 'phone', 'message'));

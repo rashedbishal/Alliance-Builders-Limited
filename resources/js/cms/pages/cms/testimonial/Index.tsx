@@ -1,8 +1,16 @@
 import { router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import {
+    IMAGE_SPECS,
+    ImageSizeWarning,
+    recommendedText,
+    useImageSizeCheck,
+} from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { Testimonial } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
@@ -32,6 +40,8 @@ function TestimonialForm({
     onDone?: () => void;
 }) {
     const isEdit = !!testimonial;
+    const limits = useFieldLimits();
+    const imageCheck = useImageSizeCheck(IMAGE_SPECS.testimonial);
     const {
         data,
         setData,
@@ -62,6 +72,7 @@ function TestimonialForm({
         if (!file) return;
 
         if (!isWebp(file)) {
+            imageCheck.clear();
             setError('image', 'Only WEBP images are allowed.');
             e.target.value = '';
             return;
@@ -69,6 +80,7 @@ function TestimonialForm({
 
         if (file.size > MAX_SIZE_BYTES) {
             const fileSizeKb = Math.round(file.size / 1024);
+            imageCheck.clear();
             setError(
                 'image',
                 `File size is ${fileSizeKb}KB. Maximum allowed file size is 300KB.`,
@@ -80,6 +92,7 @@ function TestimonialForm({
         clearErrors('image');
         setData('image', file);
         setPreview(URL.createObjectURL(file));
+        imageCheck.check(file);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -94,6 +107,7 @@ function TestimonialForm({
                 if (!isEdit) {
                     reset();
                     setPreview(null);
+                    imageCheck.clear();
                     if (fileRef.current) fileRef.current.value = '';
                 }
                 onDone?.();
@@ -105,10 +119,14 @@ function TestimonialForm({
         <form onSubmit={handleSubmit}>
             <div className="form-row cols-3">
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.name}
+                        max={limits['testimonial.name']}
+                    >
                         Name <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
+                        maxLength={limits['testimonial.name']}
                         type="text"
                         required
                         value={data.name}
@@ -132,8 +150,14 @@ function TestimonialForm({
                     )}
                 </div>
                 <div className="form-group">
-                    <label>Role</label>
+                    <FieldLabel
+                        value={data.role}
+                        max={limits['testimonial.role']}
+                    >
+                        Role
+                    </FieldLabel>
                     <input
+                        maxLength={limits['testimonial.role']}
                         type="text"
                         value={data.role}
                         onChange={(e) => setData('role', e.target.value)}
@@ -141,8 +165,14 @@ function TestimonialForm({
                     />
                 </div>
                 <div className="form-group">
-                    <label>Company</label>
+                    <FieldLabel
+                        value={data.company}
+                        max={limits['testimonial.company']}
+                    >
+                        Company
+                    </FieldLabel>
                     <input
+                        maxLength={limits['testimonial.company']}
                         type="text"
                         value={data.company}
                         onChange={(e) => setData('company', e.target.value)}
@@ -169,8 +199,14 @@ function TestimonialForm({
                     </select>
                 </div>
                 <div className="form-group">
-                    <label>Property Type</label>
+                    <FieldLabel
+                        value={data.property_type}
+                        max={limits['testimonial.property_type']}
+                    >
+                        Property Type
+                    </FieldLabel>
                     <input
+                        maxLength={limits['testimonial.property_type']}
                         type="text"
                         value={data.property_type}
                         onChange={(e) =>
@@ -182,12 +218,15 @@ function TestimonialForm({
             </div>
 
             <div className="form-group">
-                <label>
+                <FieldLabel
+                    value={data.quote}
+                    max={limits['testimonial.quote']}
+                >
                     Quote <span style={{ color: '#FF8080' }}>*</span>
-                </label>
+                </FieldLabel>
                 <textarea
                     required
-                    maxLength={1000}
+                    maxLength={limits['testimonial.quote']}
                     value={data.quote}
                     onChange={(e) => {
                         clearErrors('quote');
@@ -252,7 +291,18 @@ function TestimonialForm({
                                 ? ' · Leave empty to keep current'
                                 : ' (optional)'}
                         </p>
+                        <p
+                            style={{
+                                marginTop: 2,
+                                fontSize: '0.72rem',
+                                color: 'var(--muted)',
+                                pointerEvents: 'none',
+                            }}
+                        >
+                            {recommendedText(IMAGE_SPECS.testimonial)}
+                        </p>
                     </div>
+                    <ImageSizeWarning warnings={imageCheck.warnings} />
                     {errors.image && (
                         <span
                             style={{

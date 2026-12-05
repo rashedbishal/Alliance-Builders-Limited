@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FieldLimits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,7 @@ class ChatbotController extends Controller
 {
     public function chat(Request $request)
     {
-        $request->validate(['message' => 'required|string|max:1000']);
+        $request->validate(['message' => ['required', 'string', FieldLimits::max('chat.message')]]);
 
         $apiKey = config('services.groq.key');
 

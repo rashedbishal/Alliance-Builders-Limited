@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import type { ManageColumn, Paginated } from '@/cms/components/ManageList';
 import {
     BackToList,
@@ -16,6 +17,7 @@ import {
 } from '@/cms/components/ManageList';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { Tag } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface TagRow extends Tag {
     projects_count: number;
@@ -28,6 +30,7 @@ interface Props {
 }
 
 function TagEditForm({ tag, onSaved }: { tag: Tag; onSaved: () => void }) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors } = useForm({
         id: String(tag.id),
         name: tag.name,
@@ -58,11 +61,12 @@ function TagEditForm({ tag, onSaved }: { tag: Tag; onSaved: () => void }) {
             </div>
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                    <label>
+                    <FieldLabel value={data.name} max={limits['tag.name']}>
                         Tag Name <span style={{ color: '#FF8080' }}>*</span>
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
+                        maxLength={limits['tag.name']}
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
                         placeholder="Enter tag name..."
@@ -90,15 +94,19 @@ function TagEditForm({ tag, onSaved }: { tag: Tag; onSaved: () => void }) {
                 </div>
 
                 <div className="form-group">
-                    <label>
+                    <FieldLabel
+                        value={data.description}
+                        max={limits['tag.description']}
+                    >
                         Description{' '}
                         <span
                             style={{ color: 'var(--muted)', fontWeight: 400 }}
                         >
                             (optional)
                         </span>
-                    </label>
+                    </FieldLabel>
                     <textarea
+                        maxLength={limits['tag.description']}
                         value={data.description}
                         onChange={(e) => setData('description', e.target.value)}
                         placeholder="Brief description of this tag..."

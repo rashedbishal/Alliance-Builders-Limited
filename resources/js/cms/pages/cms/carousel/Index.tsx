@@ -1,8 +1,11 @@
 import { useForm } from '@inertiajs/react';
 import { useState, useRef } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { Carousel } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' ||
@@ -22,6 +25,8 @@ interface Props {
 }
 
 function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; index: number; projects?: ProjectOption[] }) {
+    const limits = useFieldLimits();
+    const imageCheck = useImageSizeCheck(IMAGE_SPECS.carousel);
     const { data, setData, post, processing, errors, setError, clearErrors } = useForm({
         position: String(index + 1),
         property_name: carousel.property_name ?? '',
@@ -41,12 +46,14 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
     if (!file) return;
 
     if (!isWebp(file)) {
+        imageCheck.clear();
         setError('image', 'Only WEBP images are allowed.');
         e.target.value = '';
         return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
+        imageCheck.clear();
         const fileSizeKb = Math.round(file.size / 1024);
         setError('image', `File size is ${fileSizeKb}KB. Maximum allowed file size is 300KB (aim for < 150KB for fast web load times).`);
         e.target.value = '';
@@ -56,6 +63,7 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
     clearErrors('image');
     setData('image', file);
     setPreview(URL.createObjectURL(file));
+    imageCheck.check(file);
   };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -71,8 +79,8 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
             return;
         }
 
-        if (data.description.length > 150) {
-            setError('description', 'Description must not exceed 150 characters.');
+        if (data.description.length > limits['carousel.description']) {
+            setError('description', `Description must not exceed ${limits['carousel.description']} characters.`);
             return;
         }
 
@@ -92,12 +100,13 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
 
               <div className="form-row cols-3" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
                   <div className="form-group">
-                      <label>
+                      <FieldLabel value={data.property_name} max={limits['carousel.property_name']}>
                           Property Name <span style={{ color: '#FF8080' }}>*</span>
-                      </label>
+                      </FieldLabel>
                       <input
                           type="text"
                           required
+                          maxLength={limits['carousel.property_name']}
                           value={data.property_name}
                           onChange={(e) => {
                               clearErrors('property_name');
@@ -143,24 +152,19 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
                       </select>
                   </div>
                   <div className="form-group">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <label style={{ margin: 0 }}>
-                              Description <span style={{ color: '#FF8080' }}>*</span>
-                          </label>
-                          <span style={{ fontSize: '0.72rem', color: data.description.length >= 140 ? '#FF8080' : 'var(--muted, #94a3b8)' }}>
-                              {data.description.length}/150
-                          </span>
-                      </div>
+                      <FieldLabel value={data.description} max={limits['carousel.description']}>
+                          Description <span style={{ color: '#FF8080' }}>*</span>
+                      </FieldLabel>
                       <input
                           type="text"
                           required
-                          maxLength={150}
+                          maxLength={limits['carousel.description']}
                           value={data.description}
                           onChange={(e) => {
                               clearErrors('description');
                               setData('description', e.target.value);
                           }}
-                          placeholder="Enter concise carousel description (max 150 chars)..."
+                          placeholder="Enter a concise carousel description..."
                       />
                       {errors.description && (
                           <span style={{ marginTop: 4, display: 'block', color: '#FF8080', fontSize: '0.78rem' }}>
@@ -226,6 +230,7 @@ function CarouselCard({ carousel, index, projects = [] }: { carousel: Carousel; 
                       >
                           💡 <strong>Recommended:</strong> 1920 × 1080px (16:9) or 2560 × 1080px (21:9) · <strong>Strict Max 300KB</strong> (Target &lt; 150KB for fast loads) · WEBP format
                       </div>
+                      <ImageSizeWarning warnings={imageCheck.warnings} />
                       {errors.image && (
                           <span className="text-sm text-red-500" style={{ marginTop: 6, display: 'block', color: '#FF8080', fontSize: '0.78rem' }}>
                               {errors.image}

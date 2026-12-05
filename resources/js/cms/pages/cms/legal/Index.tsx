@@ -1,9 +1,11 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import RichTextEditor from '@/cms/components/RichTextEditor';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { LegalPage } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface Props {
     pages: LegalPage[];
@@ -17,6 +19,7 @@ const errorStyle: React.CSSProperties = {
 };
 
 function LegalPageForm({ page }: { page: LegalPage }) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         title: page.title,
         content: page.content,
@@ -33,8 +36,11 @@ function LegalPageForm({ page }: { page: LegalPage }) {
         <form onSubmit={handleSubmit}>
             <div className="section-card">
                 <div className="form-group">
-                    <label>Page Title</label>
+                    <FieldLabel value={data.title} max={limits['legal.title']}>
+                        Page Title
+                    </FieldLabel>
                     <input
+                        maxLength={limits['legal.title']}
                         type="text"
                         value={data.title}
                         onChange={(e) => {

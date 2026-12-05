@@ -6,6 +6,7 @@ use App\Mail\JobApplicationReceived;
 use App\Models\Career\CareerSetting;
 use App\Models\Career\JobApplication;
 use App\Models\Career\JobPost;
+use App\Services\FieldLimits;
 use App\Services\ImageOptimizer;
 use App\Services\RichTextSanitizer;
 use App\Services\Seo;
@@ -67,11 +68,11 @@ class CareerController extends Controller
                     ->where('is_active', true)
                     ->where(fn ($q) => $q->whereNull('deadline')->orWhereDate('deadline', '>=', today()))),
             ],
-            'custom_position' => ['required_without:job_post_id', 'nullable', 'string', 'max:255'],
-            'name' => ['required', 'string', 'max:255'],
+            'custom_position' => ['required_without:job_post_id', 'nullable', 'string', FieldLimits::max('apply.position')],
+            'name' => ['required', 'string', FieldLimits::max('apply.name')],
             'phone' => ['required', 'string', 'regex:/^01[3-9][0-9]{8}$/'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'message' => ['required', 'string', 'max:5000'],
+            'email' => ['nullable', 'email', FieldLimits::max('apply.email')],
+            'message' => ['required', 'string', FieldLimits::max('apply.message')],
             'cv' => ['required', 'file', 'extensions:pdf,docx', 'mimes:pdf,docx', 'max:'.self::CV_MAX_KB],
         ], [
             'job_post_id.exists' => 'The selected position is no longer open. Please choose another.',
@@ -147,10 +148,10 @@ class CareerController extends Controller
     public function updateSettings(Request $request)
     {
         $request->validate([
-            'heading' => ['required', 'string', 'max:255'],
-            'subtitle' => ['nullable', 'string', 'max:1000'],
-            'no_openings_message' => ['nullable', 'string', 'max:2000'],
-            'default_email' => ['nullable', 'email', 'max:255'],
+            'heading' => ['required', 'string', FieldLimits::max('career.heading')],
+            'subtitle' => ['nullable', 'string', FieldLimits::max('career.subtitle')],
+            'no_openings_message' => ['nullable', 'string', FieldLimits::max('career.no_openings')],
+            'default_email' => ['nullable', 'email', FieldLimits::max('career.email')],
             'hero_image' => ['nullable', 'file', 'mimes:webp', 'max:'.self::HERO_MAX_KB],
         ]);
 
@@ -211,16 +212,16 @@ class CareerController extends Controller
     private function jobValidationRules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'department' => ['required', 'string', 'max:255'],
-            'location' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', FieldLimits::max('career.job_text')],
+            'department' => ['required', 'string', FieldLimits::max('career.job_text')],
+            'location' => ['required', 'string', FieldLimits::max('career.job_text')],
             'job_type' => ['required', 'string', Rule::in(JobPost::JOB_TYPES)],
             'vacancies' => ['required', 'integer', 'min:1', 'max:9999'],
-            'experience' => ['required', 'string', 'max:255'],
-            'salary' => ['required', 'string', 'max:255'],
+            'experience' => ['required', 'string', FieldLimits::max('career.job_text')],
+            'salary' => ['required', 'string', FieldLimits::max('career.job_text')],
             'deadline' => ['required', 'date'],
             'description' => ['required', 'string', 'max:100000'],
-            'notification_email' => ['required', 'email', 'max:255'],
+            'notification_email' => ['required', 'email', FieldLimits::max('career.email')],
             'is_active' => ['required', 'boolean'],
         ];
     }

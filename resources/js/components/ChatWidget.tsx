@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Bot, User, Sparkles, Clock, Shield } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { useFieldLimits } from "@/hooks/useFieldLimits";
 import ImmersiveChatTrigger from "./ImmersiveChatTrigger";
 
 interface Message {
@@ -10,6 +11,7 @@ interface Message {
 }
 
 export default function ChatWidget() {
+    const chatMax = useFieldLimits()["chat.message"];
     const [open, setOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
         {
@@ -214,14 +216,16 @@ export default function ChatWidget() {
                                     <input
                                         ref={inputRef}
                                         type="text"
+                                        maxLength={chatMax}
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
                                         onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                                         placeholder="Type your message..."
-                                        className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition-all focus:border-blue-500/50 focus:bg-white/[0.08]"
+                                        className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-3 pr-20 pl-4 text-sm text-white placeholder:text-white/30 outline-none transition-all focus:border-blue-500/50 focus:bg-white/[0.08]"
                                     />
-                                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/20">
-                                        Press Enter
+                                    {/* "Press Enter" until typing starts, then the character count */}
+                                    <div className={input.length >= chatMax * 0.9 ? "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/60 tabular-nums" : "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/20 tabular-nums"}>
+                                        {input ? `${input.length}/${chatMax}` : "Press Enter"}
                                     </div>
                                 </div>
                                 <motion.button

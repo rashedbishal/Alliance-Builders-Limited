@@ -1,7 +1,15 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import {
+    IMAGE_SPECS,
+    ImageSizeWarning,
+    recommendedText,
+    useImageSizeCheck,
+} from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 import type {
     AboutPageContent,
     CompanyStats,
@@ -64,8 +72,11 @@ function Field({
     multiline = false,
     hint,
     rows = 3,
+    max,
 }: {
     label: string;
+    /** Character limit (from the shared fieldLimits); shown as "(x/y)". */
+    max: number;
     value: string;
     onChange: (value: string) => void;
     error?: string;
@@ -75,16 +86,20 @@ function Field({
 }) {
     return (
         <div className="form-group">
-            <label>{label}</label>
+            <FieldLabel value={value} max={max}>
+                {label}
+            </FieldLabel>
             {multiline ? (
                 <textarea
                     rows={rows}
+                    maxLength={max}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                 />
             ) : (
                 <input
                     type="text"
+                    maxLength={max}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                 />
@@ -119,6 +134,7 @@ function SaveButton({ processing }: { processing: boolean }) {
 }
 
 function StatsForm({ initial }: { initial: CompanyStats }) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors } = useForm<CompanyStats>({
         stats: initial.stats,
         group_stats: initial.group_stats,
@@ -139,12 +155,14 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
             <div className="form-row cols-2" key={i}>
                 <Field
                     label={`Stat ${i + 1}: Value`}
+                    max={limits['page.stat_value']}
                     value={stat.value}
                     onChange={(v) => update([field, i, 'value'], v)}
                     error={err[`${field}.${i}.value`]}
                 />
                 <Field
                     label={`Stat ${i + 1}: Label`}
+                    max={limits['page.stat_label']}
                     value={stat.label}
                     onChange={(v) => update([field, i, 'label'], v)}
                     error={err[`${field}.${i}.label`]}
@@ -179,7 +197,19 @@ type AboutForm = Omit<
     story_image_file: File | null;
 };
 
+/** About fields whose limit isn't the default ('page.long' if multiline, else 'page.text'). */
+const ABOUT_LIMITS: Partial<Record<keyof AboutForm, string>> = {
+    years_value: 'page.stat_value',
+    years_label: 'page.stat_label',
+    md_message_heading: 'page.md_message_heading',
+    md_message_signoff: 'page.md_message_signoff',
+};
+
 function AboutForm({ initial }: { initial: AboutPageContent }) {
+    const limits = useFieldLimits();
+    const heroCheck = useImageSizeCheck(IMAGE_SPECS.aboutHero);
+    const storyCheck = useImageSizeCheck(IMAGE_SPECS.aboutStory);
+    const mdCheck = useImageSizeCheck(IMAGE_SPECS.mdPhoto);
     const { data, setData, post, processing, errors } = useForm<AboutForm>({
         hero_title: initial.hero_title,
         hero_subtitle: initial.hero_subtitle,
@@ -219,6 +249,11 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
     ) => (
         <Field
             label={label}
+            max={
+                limits[
+                    ABOUT_LIMITS[key] ?? (multiline ? 'page.long' : 'page.text')
+                ]
+            }
             value={data[key] as string}
             onChange={(v) => update([key], v)}
             error={err[key]}
@@ -226,6 +261,11 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
             hint={hint}
         />
     );
+
+    const imageChecks = {
+        hero_image_file: heroCheck,
+        story_image_file: storyCheck,
+    };
 
     const imageUpload = (
         field: 'hero_image_file' | 'story_image_file',
@@ -251,8 +291,13 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
             <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => update([field], e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    update([field], file);
+                    imageChecks[field].check(file);
+                }}
             />
+            <ImageSizeWarning warnings={imageChecks[field].warnings} />
             <FieldError message={err[field]} />
             <p style={hintStyle}>{hint}</p>
         </div>
@@ -281,7 +326,7 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     'hero_image_file',
                     'Background Image',
                     initial.hero_image_url,
-                    'Optional. JPG, PNG or WebP, up to 4 MB. A wide landscape image works best (e.g. 1920×1080). If none is uploaded, the default image is used.',
+                    `Optional. JPG, PNG or WebP, up to 4 MB. ${recommendedText(IMAGE_SPECS.aboutHero)}. If none is uploaded, the default image is used.`,
                 )}
             </SectionCard>
 
@@ -291,6 +336,7 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     <Field
                         key={i}
                         label={`Paragraph ${i + 1}`}
+                        max={limits['page.long']}
                         value={paragraph}
                         onChange={(v) => update(['story_paragraphs', i], v)}
                         error={err[`story_paragraphs.${i}`]}
@@ -305,7 +351,7 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     'story_image_file',
                     'Image',
                     initial.story_image_url,
-                    'Optional. JPG, PNG or WebP, up to 4 MB. Shown beside the story text (about 500px tall). If none is uploaded, the default image is used.',
+                    `Optional. JPG, PNG or WebP, up to 4 MB. Shown beside the story text (about 500px tall). ${recommendedText(IMAGE_SPECS.aboutStory)}. If none is uploaded, the default image is used.`,
                 )}
             </SectionCard>
 
@@ -336,17 +382,18 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) =>
-                            update(
-                                ['md_image_file'],
-                                e.target.files?.[0] ?? null,
-                            )
-                        }
+                        onChange={(e) => {
+                            const file = e.target.files?.[0] ?? null;
+                            update(['md_image_file'], file);
+                            mdCheck.check(file);
+                        }}
                     />
+                    <ImageSizeWarning warnings={mdCheck.warnings} />
                     <FieldError message={err.md_image_file} />
                     <p style={hintStyle}>
                         Optional. JPG, PNG or WebP, up to 4 MB. Shown on the
-                        About page and the MD&apos;s Message page. If none is
+                        About page and the MD&apos;s Message page.{' '}
+                        {recommendedText(IMAGE_SPECS.mdPhoto)}. If none is
                         uploaded, the default photo is used.
                     </p>
                 </div>
@@ -361,6 +408,7 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                 {text('md_message_greeting', 'Greeting')}
                 <Field
                     label="Message"
+                    max={limits['page.md_message_body']}
                     value={data.md_message_body ?? ''}
                     onChange={(v) => update(['md_message_body'], v)}
                     error={err.md_message_body}
@@ -378,12 +426,14 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
                     <div className="form-row cols-2" key={i}>
                         <Field
                             label={`Value ${i + 1}: Title`}
+                            max={limits['page.text']}
                             value={value.title}
                             onChange={(v) => update(['values', i, 'title'], v)}
                             error={err[`values.${i}.title`]}
                         />
                         <Field
                             label={`Value ${i + 1}: Description`}
+                            max={limits['page.long']}
                             value={value.description}
                             onChange={(v) =>
                                 update(['values', i, 'description'], v)
@@ -405,6 +455,7 @@ function AboutForm({ initial }: { initial: AboutPageContent }) {
 }
 
 function HomeForm({ initial }: { initial: HomeAboutContent }) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors } =
         useForm<HomeAboutContent>({
             ...initial,
@@ -420,6 +471,7 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
     ) => (
         <Field
             label={label}
+            max={limits[multiline ? 'page.long' : 'page.text']}
             value={data[key] as string}
             onChange={(v) => update([key], v)}
             error={err[key]}
@@ -439,10 +491,11 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
             <SectionCard title="Hero">
                 <Field
                     label="Headline"
+                    max={limits['page.hero_headline']}
                     value={data.hero_headline ?? ''}
                     onChange={(v) => update(['hero_headline'], v)}
                     error={err.hero_headline}
-                    hint="The big text over the home page images (max 120 characters). Leave empty to use the default."
+                    hint="The big text over the home page images. Leave empty to use the default."
                 />
             </SectionCard>
 
@@ -456,6 +509,7 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
                     <div className="form-row cols-2" key={i}>
                         <Field
                             label={`Service ${i + 1}: Title`}
+                            max={limits['page.text']}
                             value={service.title}
                             onChange={(v) =>
                                 update(['services', i, 'title'], v)
@@ -464,6 +518,7 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
                         />
                         <Field
                             label={`Service ${i + 1}: Description`}
+                            max={limits['page.long']}
                             value={service.description}
                             onChange={(v) =>
                                 update(['services', i, 'description'], v)
@@ -481,12 +536,14 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
                     <div className="form-row cols-2" key={i}>
                         <Field
                             label={`Card ${i + 1}: Highlight (e.g. 13+ Years)`}
+                            max={limits['page.feature_stat']}
                             value={feature.stat}
                             onChange={(v) => update(['features', i, 'stat'], v)}
                             error={err[`features.${i}.stat`]}
                         />
                         <Field
                             label={`Card ${i + 1}: Title`}
+                            max={limits['page.text']}
                             value={feature.title}
                             onChange={(v) =>
                                 update(['features', i, 'title'], v)
@@ -495,6 +552,7 @@ function HomeForm({ initial }: { initial: HomeAboutContent }) {
                         />
                         <Field
                             label={`Card ${i + 1}: Description`}
+                            max={limits['page.long']}
                             value={feature.description}
                             onChange={(v) =>
                                 update(['features', i, 'description'], v)
@@ -554,12 +612,9 @@ function SeoForm({
 
         return (
             <div className="form-group">
-                <label>
-                    {field === 'title' ? 'Page title' : 'Meta description'}{' '}
-                    <span style={{ color: 'var(--muted)' }}>
-                        ({value.length}/{limit})
-                    </span>
-                </label>
+                <FieldLabel value={value} max={limit}>
+                    {field === 'title' ? 'Page title' : 'Meta description'}
+                </FieldLabel>
                 {multiline ? (
                     <textarea
                         rows={2}

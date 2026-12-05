@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Config\SiteSetting;
 use App\Models\Properties\Project;
 use App\Models\Releases\Popup;
+use App\Services\FieldLimits;
 use App\Services\Seo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -64,6 +65,8 @@ class HandleInertiaRequests extends Middleware
             'siteSettings' => function () {
                 return SiteSetting::find(1);
             },
+            // Max length of every free-text form field (inputs + "(x/y)" counters).
+            'fieldLimits' => FieldLimits::LIMITS,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

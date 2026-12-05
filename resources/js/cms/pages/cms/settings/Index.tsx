@@ -1,7 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { SiteSetting } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 interface Props {
     settings: SiteSetting;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export default function SettingsIndex({ settings, admin }: Props) {
+    const limits = useFieldLimits();
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         header_phone: settings.header_phone ?? '',
         footer_phone: settings.footer_phone ?? '',
@@ -79,10 +82,11 @@ export default function SettingsIndex({ settings, admin }: Props) {
 
                     <div className="form-row cols-2">
                         <div className="form-group">
-                            <label>
+                            <FieldLabel value={data.header_phone} max={limits['settings.phone']}>
                                 Header &ldquo;Call Now&rdquo; Phone Number
-                            </label>
+                            </FieldLabel>
                             <input
+                                maxLength={limits['settings.phone']}
                                 type="text"
                                 value={data.header_phone}
                                 onChange={(e) => {
@@ -105,8 +109,9 @@ export default function SettingsIndex({ settings, admin }: Props) {
                             )}
                         </div>
                         <div className="form-group">
-                            <label>Footer Phone Number</label>
+                            <FieldLabel value={data.footer_phone} max={limits['settings.phone']}>Footer Phone Number</FieldLabel>
                             <input
+                                maxLength={limits['settings.phone']}
                                 type="text"
                                 value={data.footer_phone}
                                 onChange={(e) => {
@@ -131,8 +136,9 @@ export default function SettingsIndex({ settings, admin }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>Footer Email Address</label>
+                        <FieldLabel value={data.footer_email} max={limits['settings.email']}>Footer Email Address</FieldLabel>
                         <input
+                            maxLength={limits['settings.email']}
                             type="text"
                             value={data.footer_email}
                             onChange={(e) => {
@@ -171,8 +177,9 @@ export default function SettingsIndex({ settings, admin }: Props) {
 
                     <div className="form-row cols-2">
                         <div className="form-group">
-                            <label>WhatsApp Number</label>
+                            <FieldLabel value={data.whatsapp_number} max={limits['settings.phone']}>WhatsApp Number</FieldLabel>
                             <input
+                                maxLength={limits['settings.phone']}
                                 type="text"
                                 value={data.whatsapp_number}
                                 onChange={(e) => {
@@ -205,8 +212,9 @@ export default function SettingsIndex({ settings, admin }: Props) {
                             </p>
                         </div>
                         <div className="form-group">
-                            <label>Messenger Page ID or Link</label>
+                            <FieldLabel value={data.messenger_link} max={limits['settings.messenger_link']}>Messenger Page ID or Link</FieldLabel>
                             <input
+                                maxLength={limits['settings.messenger_link']}
                                 type="text"
                                 value={data.messenger_link}
                                 onChange={(e) => {
@@ -257,8 +265,9 @@ export default function SettingsIndex({ settings, admin }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>Trade License Number</label>
+                        <FieldLabel value={data.trade_license_number} max={limits['settings.trade_license']}>Trade License Number</FieldLabel>
                         <input
+                            maxLength={limits['settings.trade_license']}
                             type="text"
                             value={data.trade_license_number}
                             onChange={(e) => {
@@ -362,11 +371,12 @@ export default function SettingsIndex({ settings, admin }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>
+                        <FieldLabel value={credentialsData.email} max={limits['settings.email']}>
                             Login Email{' '}
                             <span style={{ color: '#FF8080' }}>*</span>
-                        </label>
+                        </FieldLabel>
                         <input
+                            maxLength={limits['settings.email']}
                             type="text"
                             required
                             autoComplete="email"

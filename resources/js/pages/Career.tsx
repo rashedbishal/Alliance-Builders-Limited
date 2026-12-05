@@ -19,8 +19,10 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { route } from 'ziggy-js';
+import CharCounter from '@/components/CharCounter';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import ScrollAnimation from '@/components/ScrollAnimation';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 import AppLayout from '@/layouts/AppLayout';
 
 interface CareerSettings {
@@ -65,7 +67,6 @@ type FormErrors = Partial<Record<FormErrorKey, string>>;
 const OTHER = 'other';
 const CV_MAX_BYTES = 5 * 1024 * 1024;
 const CV_EXTENSIONS = ['pdf', 'docx'];
-const MESSAGE_MAX = 5000;
 const PHONE_REGEX = /^01[3-9]\d{8}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CLOSING_SOON_DAYS = 7;
@@ -229,6 +230,8 @@ function JobDetailsGrid({ job }: { job: Job }) {
 
 const Career = ({ settings, jobs }: Props) => {
     const hasJobs = jobs.length > 0;
+    const limits = useFieldLimits();
+    const MESSAGE_MAX = limits['apply.message'];
     const [selectedJob, setSelectedJob] = useState<Job | null>(null);
     const [showSuccess, setShowSuccess] = useState(false);
     const [highlightPosition, setHighlightPosition] = useState(false);
@@ -906,7 +909,9 @@ const Career = ({ settings, jobs }: Props) => {
                                                 <input
                                                     id="custom_position"
                                                     type="text"
-                                                    maxLength={255}
+                                                    maxLength={
+                                                        limits['apply.position']
+                                                    }
                                                     value={data.custom_position}
                                                     onChange={(e) => {
                                                         clearErrors(
@@ -924,12 +929,24 @@ const Career = ({ settings, jobs }: Props) => {
                                                         'custom_position',
                                                     )}
                                                 />
-                                                <FieldError
-                                                    id="custom_position-error"
-                                                    message={
-                                                        formErrors.custom_position
-                                                    }
-                                                />
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <FieldError
+                                                        id="custom_position-error"
+                                                        message={
+                                                            formErrors.custom_position
+                                                        }
+                                                    />
+                                                    <CharCounter
+                                                        value={
+                                                            data.custom_position
+                                                        }
+                                                        max={
+                                                            limits[
+                                                                'apply.position'
+                                                            ]
+                                                        }
+                                                    />
+                                                </div>
                                             </div>
                                         )}
 
@@ -945,7 +962,9 @@ const Career = ({ settings, jobs }: Props) => {
                                                 <input
                                                     id="name"
                                                     type="text"
-                                                    maxLength={255}
+                                                    maxLength={
+                                                        limits['apply.name']
+                                                    }
                                                     autoComplete="name"
                                                     value={data.name}
                                                     onChange={(e) => {
@@ -960,10 +979,20 @@ const Career = ({ settings, jobs }: Props) => {
                                                     required
                                                     {...fieldA11y('name')}
                                                 />
-                                                <FieldError
-                                                    id="name-error"
-                                                    message={formErrors.name}
-                                                />
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <FieldError
+                                                        id="name-error"
+                                                        message={
+                                                            formErrors.name
+                                                        }
+                                                    />
+                                                    <CharCounter
+                                                        value={data.name}
+                                                        max={
+                                                            limits['apply.name']
+                                                        }
+                                                    />
+                                                </div>
                                             </div>
                                             <div className="space-y-2">
                                                 <label
@@ -978,7 +1007,9 @@ const Career = ({ settings, jobs }: Props) => {
                                                 <input
                                                     id="email"
                                                     type="email"
-                                                    maxLength={255}
+                                                    maxLength={
+                                                        limits['apply.email']
+                                                    }
                                                     autoComplete="email"
                                                     value={data.email}
                                                     onChange={(e) => {
@@ -992,10 +1023,22 @@ const Career = ({ settings, jobs }: Props) => {
                                                     placeholder="you@example.com"
                                                     {...fieldA11y('email')}
                                                 />
-                                                <FieldError
-                                                    id="email-error"
-                                                    message={formErrors.email}
-                                                />
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <FieldError
+                                                        id="email-error"
+                                                        message={
+                                                            formErrors.email
+                                                        }
+                                                    />
+                                                    <CharCounter
+                                                        value={data.email}
+                                                        max={
+                                                            limits[
+                                                                'apply.email'
+                                                            ]
+                                                        }
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
 
@@ -1074,17 +1117,10 @@ const Career = ({ settings, jobs }: Props) => {
                                                     id="message-error"
                                                     message={formErrors.message}
                                                 />
-                                                <span
-                                                    className={
-                                                        data.message.length >=
-                                                        MESSAGE_MAX * 0.9
-                                                            ? 'ml-auto shrink-0 text-xs text-white/60 tabular-nums'
-                                                            : 'ml-auto shrink-0 text-xs text-white/30 tabular-nums'
-                                                    }
-                                                >
-                                                    {data.message.length}/
-                                                    {MESSAGE_MAX}
-                                                </span>
+                                                <CharCounter
+                                                    value={data.message}
+                                                    max={MESSAGE_MAX}
+                                                />
                                             </div>
                                         </div>
 

@@ -246,6 +246,19 @@ export default function CMSLayout({
 
         .h-10 { height: 40px; }
 
+        /* Label + "(x/y)" counter row (components/FieldLabel.tsx). Wraps so the
+           counter drops below the label in narrow columns. */
+        .field-label-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; margin-bottom: 6px; }
+        .field-label-row label { margin-bottom: 0; min-width: 0; }
+        .char-count { margin-left: auto; font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .char-count.near { color: #E8B04B; }
+        .char-count.full { color: #FF8080; }
+
+        /* Upload-time image size warning (components/ImageSizeWarning.tsx) */
+        .image-size-warning { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(232,176,75,0.08); border: 1px solid rgba(232,176,75,0.3); color: #E8C27A; font-size: 0.75rem; line-height: 1.5; }
+        .image-size-warning p + p { margin-top: 6px; }
+        .image-size-warning-note { color: var(--muted); }
+
         /* Manage lists (components/ManageList.tsx) */
         .manage-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
         .manage-add-btn { text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }

@@ -1,8 +1,16 @@
 import { router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { route } from 'ziggy-js';
+import { FieldLabel } from '@/cms/components/FieldLabel';
+import {
+    IMAGE_SPECS,
+    ImageSizeWarning,
+    recommendedText,
+    useImageSizeCheck,
+} from '@/cms/components/ImageSizeWarning';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { CareerSettings } from '@/cms/types/cms';
+import { useFieldLimits } from '@/hooks/useFieldLimits';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
@@ -36,6 +44,8 @@ const hintStyle: React.CSSProperties = {
 };
 
 export default function CareerSettingsPage({ settings }: Props) {
+    const limits = useFieldLimits();
+    const imageCheck = useImageSizeCheck(IMAGE_SPECS.careerHero);
     const { data, setData, post, processing, errors, setError, clearErrors } =
         useForm<FormFields>({
             heading: settings.heading ?? '',
@@ -53,6 +63,7 @@ export default function CareerSettingsPage({ settings }: Props) {
         if (!file) return;
 
         if (!isWebp(file)) {
+            imageCheck.clear();
             setError('hero_image', 'Only WEBP images are allowed.');
             e.target.value = '';
             return;
@@ -60,6 +71,7 @@ export default function CareerSettingsPage({ settings }: Props) {
 
         if (file.size > MAX_SIZE_BYTES) {
             const fileSizeKb = Math.round(file.size / 1024);
+            imageCheck.clear();
             setError(
                 'hero_image',
                 `File size is ${fileSizeKb}KB. Maximum allowed file size is 300KB.`,
@@ -71,6 +83,7 @@ export default function CareerSettingsPage({ settings }: Props) {
         clearErrors('hero_image');
         setData('hero_image', file);
         setPreview(URL.createObjectURL(file));
+        imageCheck.check(file);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -138,13 +151,16 @@ export default function CareerSettingsPage({ settings }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>
+                        <FieldLabel
+                            value={data.heading}
+                            max={limits['career.heading']}
+                        >
                             Heading <span style={{ color: '#FF8080' }}>*</span>
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
-                            maxLength={255}
+                            maxLength={limits['career.heading']}
                             value={data.heading}
                             onChange={(e) => {
                                 clearErrors('heading');
@@ -158,9 +174,14 @@ export default function CareerSettingsPage({ settings }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>Subtitle</label>
+                        <FieldLabel
+                            value={data.subtitle}
+                            max={limits['career.subtitle']}
+                        >
+                            Subtitle
+                        </FieldLabel>
                         <textarea
-                            maxLength={1000}
+                            maxLength={limits['career.subtitle']}
                             value={data.subtitle}
                             onChange={(e) => {
                                 clearErrors('subtitle');
@@ -219,7 +240,18 @@ export default function CareerSettingsPage({ settings }: Props) {
                                     WEBP format · Max 300KB · Leave empty to
                                     keep current
                                 </p>
+                                <p
+                                    style={{
+                                        marginTop: 2,
+                                        fontSize: '0.72rem',
+                                        color: 'var(--muted)',
+                                        pointerEvents: 'none',
+                                    }}
+                                >
+                                    {recommendedText(IMAGE_SPECS.careerHero)}
+                                </p>
                             </div>
+                            <ImageSizeWarning warnings={imageCheck.warnings} />
                             {errors.hero_image && (
                                 <span style={{ ...errorStyle, marginTop: 6 }}>
                                     {errors.hero_image}
@@ -285,9 +317,14 @@ export default function CareerSettingsPage({ settings }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>"No Openings" Message</label>
+                        <FieldLabel
+                            value={data.no_openings_message}
+                            max={limits['career.no_openings']}
+                        >
+                            "No Openings" Message
+                        </FieldLabel>
                         <textarea
-                            maxLength={2000}
+                            maxLength={limits['career.no_openings']}
                             value={data.no_openings_message}
                             onChange={(e) => {
                                 clearErrors('no_openings_message');
@@ -303,11 +340,16 @@ export default function CareerSettingsPage({ settings }: Props) {
                     </div>
 
                     <div className="form-group">
-                        <label>Default Careers Email</label>
+                        <FieldLabel
+                            value={data.default_email}
+                            max={limits['career.email']}
+                        >
+                            Default Careers Email
+                        </FieldLabel>
                         <input
                             type="text"
                             inputMode="email"
-                            maxLength={255}
+                            maxLength={limits['career.email']}
                             value={data.default_email}
                             onChange={(e) => {
                                 clearErrors('default_email');
