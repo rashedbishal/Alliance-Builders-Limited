@@ -594,7 +594,7 @@ const PropertyDetail = () => {
                                 <span className="text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">
                                     Project Overview
                                 </span>
-                                <h2 className="mt-4 mb-6 text-lg leading-relaxed font-light text-white/85 sm:text-xl lg:text-2xl">
+                                <h2 className="mt-4 mb-6 text-lg leading-relaxed font-light text-white/85 sm:text-xl">
                                     {projectDetails.description}
                                 </h2>
                                 <div className="flex items-center gap-3 text-sm text-white/60">
@@ -607,10 +607,9 @@ const PropertyDetail = () => {
                             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:rounded-3xl md:grid-cols-3 lg:col-span-7">
                                 {[
                                     {
-                                        label: 'Apartment Size',
-                                        value: projectDetails.size
-                                            ? `${projectDetails.size} sq ft`
-                                            : projectDetails.size,
+                                        // The project's overall size, shown exactly as typed in the CMS (unit included).
+                                        label: 'Project Size',
+                                        value: projectDetails.size,
                                         icon: Square,
                                     },
                                     {

@@ -50,8 +50,9 @@ class CMSController extends Controller
         return [
             'price' => 'nullable|integer|min:0',
             'floors' => ['nullable', 'regex:/^G\+[0-9]{1,2}$/'],
-            'size' => 'nullable|integer|min:100|max:50000',
-            // Free text (e.g. "1,175-1,250 sq ft", "2-3", "Studio"), not just numbers.
+            // Free text (e.g. "5 Katha", "1,175-1,250 sq ft", "2-3", "Studio"), not just numbers;
+            // the admin types the unit, so nothing assumes sq ft.
+            'size' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'name' => ['nullable', 'string', FieldLimits::max('property.name')],
             'address' => ['nullable', 'string', FieldLimits::max('property.address')],
             'apartment_size' => ['nullable', 'string', FieldLimits::max('property.detail')],
@@ -98,13 +99,13 @@ class CMSController extends Controller
     }
 
     /**
-     * The unit-detail fields are free text, but a JSON client may still send a
+     * The project size and unit-detail fields are free text, but a JSON client may still send a
      * bare number (e.g. bedroom: 3); cast those to strings so the `string`
      * rule accepts them instead of rejecting a perfectly valid value.
      */
     private function normalizeFreeTextDetails(Request $request): void
     {
-        foreach (['apartment_size', 'garage_size', 'bedroom', 'bathroom'] as $key) {
+        foreach (['size', 'apartment_size', 'garage_size', 'bedroom', 'bathroom'] as $key) {
             $value = $request->input($key);
 
             if (is_int($value) || is_float($value)) {

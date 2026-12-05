@@ -35,9 +35,7 @@ const APARTMENT_DIRECTIONS = [
     'North', 'North-East', 'East', 'South-East',
     'South', 'South-West', 'West', 'North-West',
 ];
-// Apartment size, garage size, bedroom and bathroom are free text (length limit: FieldLimits 'property.detail').
-const SQFT_MIN = 100;
-const SQFT_MAX = 50000;
+// Size, apartment size, garage size, bedroom and bathroom are free text (length limit: FieldLimits 'property.detail').
 
 const nextDay = (dateStr: string) => {
     if (!dateStr) return undefined;
@@ -410,35 +408,16 @@ export default function PropertyAdd({
                             <FieldError message={errors.price} />
                         </div>
                         <div className="form-group">
-                            <label>Size</label>
-                            <div style={{ position: 'relative' }}>
-                                <input
-                                    type="number"
-                                    min={SQFT_MIN}
-                                    max={SQFT_MAX}
-                                    step="1"
-                                    inputMode="numeric"
-                                    value={data.size}
-                                    onChange={(e) =>
-                                        setData('size', e.target.value)
-                                    }
-                                    placeholder="e.g. 1200"
-                                    style={{ paddingRight: 56 }}
-                                />
-                                <span
-                                    style={{
-                                        position: 'absolute',
-                                        top: '50%',
-                                        right: 14,
-                                        transform: 'translateY(-50%)',
-                                        color: 'var(--muted)',
-                                        fontSize: '0.78rem',
-                                        pointerEvents: 'none',
-                                    }}
-                                >
-                                    sq ft
-                                </span>
-                            </div>
+                            <FieldLabel value={data.size} max={limits['property.detail']}>Size</FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={limits['property.detail']}
+                                value={data.size}
+                                onChange={(e) =>
+                                    setData('size', e.target.value)
+                                }
+                                placeholder="e.g. 5 Katha or 12,000 sq ft"
+                            />
                             <FieldError message={errors.size} />
                         </div>
                         <div className="form-group">
