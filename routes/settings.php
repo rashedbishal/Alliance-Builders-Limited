@@ -51,7 +51,8 @@ Route::middleware('web')->group(function () {
         if (!config('app.registration_enabled')) {
             abort(404);
         }
-        return app(\Laravel\Fortify\Http\Controllers\RegisteredUserController::class)->store(request());
+        // Resolved through the container so store()'s CreatesNewUsers dependency is injected.
+        return app()->call([app(\Laravel\Fortify\Http\Controllers\RegisteredUserController::class), 'store']);
     })->name('register.store');
 
 });
