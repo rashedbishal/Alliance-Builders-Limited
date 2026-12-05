@@ -190,7 +190,7 @@ const PropertyCard = ({
                                             <div className="text-center p-2 bg-white/20 border border-white/30 rounded-lg backdrop-blur-md shadow-lg [transform:translateZ(0)]">
                                                 <Square className="h-4 w-4 mx-auto mb-1 text-blue-400" />
                                                 <div className="truncate text-sm font-semibold text-white">{property.details.apartment_size}</div>
-                                                <div className="text-xs text-white/60">Sq Ft</div>
+                                                <div className="text-xs text-white/60">{/^\d[\d,.]*$/.test(String(property.details?.apartment_size ?? '').trim()) ? 'Sq Ft' : 'Size'}</div>
                                             </div>
                                             <div className="text-center p-2 bg-white/20 border border-white/30 rounded-lg backdrop-blur-md shadow-lg [transform:translateZ(0)]">
                                                 <Compass className="h-4 w-4 mx-auto mb-1 text-blue-400" />

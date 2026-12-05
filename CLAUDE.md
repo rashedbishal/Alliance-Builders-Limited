@@ -51,7 +51,10 @@ Organized by domain into subdirectories rather than flat:
   - `SiteSetting` — singleton row id 1 (header/footer phone, email, WhatsApp, Messenger, trade license); shared to every page as the `siteSettings` Inertia prop.
   - `PageContent` — keyed JSON blobs (`PageContent::KEYS`: `about_page`, `home_about`, `company_stats`), read with `PageContent::get($key)`; front-end shape typed in `resources/js/types/PageContent.ts`. About-page images (`PageContent::ABOUT_IMAGES`) are stored under `storage/about`.
   - `LegalPage` — rich-text pages for the fixed slugs in `LegalPage::SLUGS` (privacy, terms, refund).
-- `Properties/` — `Project`, the core listing model (route-bound by `slug`, generated via `Str::slug($name)` on save).
+- `Properties/` — `Project`, the core listing model. Keying is non-obvious:
+  - `slug` is generated via `Str::slug($name)` on save, but `resolveRouteBinding` actually matches `REPLACE(LOWER(name), ' ', '-')`, not the `slug` column.
+  - Every attachment relation (`projectImages`, `image`, `video`, `details`, `facilities`, `tags`, `metadata`) is keyed on the business code column `project_id` (the CMS "Project ID", unique), **not** the primary key `id`. Changing a project's code must re-point those rows (see `CMSController::updateProperty`; `project_images` has `ON UPDATE CASCADE`).
+  - A project's "status" (Handover/Ongoing/Upcoming/Hotels) is its `project_type_id`. Image folders come from `ProjectType::storageFolder()`, which matches by type **name** because ids differ between environments. A status change moves gallery files to the new folder after the DB transaction commits.
 - `Visual/` — `Image`, `Video`, `Gallery`, `Carousel`, `ProjectImage`, `Testimonial` — mostly polymorphic (`morphOne`/`morphMany`/`morphToMany`) attachments to other models.
 - `Inquiry/` — `Contact` (contact form submissions).
 - `Releases/` — `MediaCoverage`, `Popup`.

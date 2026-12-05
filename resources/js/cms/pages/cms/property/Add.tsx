@@ -32,17 +32,13 @@ const APARTMENT_DIRECTIONS = [
     'North', 'North-East', 'East', 'South-East',
     'South', 'South-West', 'West', 'North-West',
 ];
-const BEDROOM_MIN = 0;
-const BEDROOM_MAX = 10;
-const BATHROOM_MIN = 1;
-const BATHROOM_MAX = 10;
+// Apartment size, garage size, bedroom and bathroom are free text (max 100 chars, matches the server rule).
+const DETAIL_TEXT_MAX = 100;
 const SQFT_MIN = 100;
 const SQFT_MAX = 50000;
 const DESCRIPTION_MAX = 300;
 const SURROUNDINGS_MAX = 500;
 
-// A realistic apartment can't have a bathroom count above bedroom + 2 or so,
-// but we don't enforce that cross-field rule — just sane per-field bounds.
 const nextDay = (dateStr: string) => {
     if (!dateStr) return undefined;
     const d = new Date(dateStr);
@@ -576,61 +572,36 @@ export default function PropertyAdd({
                     <div className="form-row cols-3">
                         <div className="form-group">
                             <label>Apartment Size</label>
-                            <div style={{ position: 'relative' }}>
-                                <input
-                                    type="number"
-                                    min={SQFT_MIN}
-                                    max={SQFT_MAX}
-                                    step="1"
-                                    inputMode="numeric"
-                                    value={data.apartment_size}
-                                    onChange={(e) =>
-                                        setData('apartment_size', e.target.value)
-                                    }
-                                    placeholder="e.g. 1200"
-                                    style={{ paddingRight: 56 }}
-                                />
-                                <span
-                                    style={{
-                                        position: 'absolute',
-                                        top: '50%',
-                                        right: 14,
-                                        transform: 'translateY(-50%)',
-                                        color: 'var(--muted)',
-                                        fontSize: '0.78rem',
-                                        pointerEvents: 'none',
-                                    }}
-                                >
-                                    sq ft
-                                </span>
-                            </div>
+                            <input
+                                type="text"
+                                maxLength={DETAIL_TEXT_MAX}
+                                value={data.apartment_size}
+                                onChange={(e) =>
+                                    setData('apartment_size', e.target.value)
+                                }
+                                placeholder="e.g. 1200 sq ft or 1,175-1,250 sq ft"
+                            />
                             <FieldError message={errors.apartment_size} />
                         </div>
                         <div className="form-group">
                             <label>Bedroom</label>
                             <input
-                                type="number"
-                                min={BEDROOM_MIN}
-                                max={BEDROOM_MAX}
-                                step="1"
-                                inputMode="numeric"
+                                type="text"
+                                maxLength={DETAIL_TEXT_MAX}
                                 value={data.bedroom}
                                 onChange={(e) => setData('bedroom', e.target.value)}
-                                placeholder="0-10"
+                                placeholder="e.g. 3 or 2-3"
                             />
                             <FieldError message={errors.bedroom} />
                         </div>
                         <div className="form-group">
                             <label>Bathroom</label>
                             <input
-                                type="number"
-                                min={BATHROOM_MIN}
-                                max={BATHROOM_MAX}
-                                step="1"
-                                inputMode="numeric"
+                                type="text"
+                                maxLength={DETAIL_TEXT_MAX}
                                 value={data.bathroom}
                                 onChange={(e) => setData('bathroom', e.target.value)}
-                                placeholder="1-10"
+                                placeholder="e.g. 3 or 2-4"
                             />
                             <FieldError message={errors.bathroom} />
                         </div>
@@ -672,34 +643,15 @@ export default function PropertyAdd({
                         ))}
                         <div className="form-group">
                             <label>Garage Size</label>
-                            <div style={{ position: 'relative' }}>
-                                <input
-                                    type="number"
-                                    min={SQFT_MIN}
-                                    max={SQFT_MAX}
-                                    step="1"
-                                    inputMode="numeric"
-                                    value={data.garage_size}
-                                    onChange={(e) =>
-                                        setData('garage_size', e.target.value)
-                                    }
-                                    placeholder="e.g. 150"
-                                    style={{ paddingRight: 56 }}
-                                />
-                                <span
-                                    style={{
-                                        position: 'absolute',
-                                        top: '50%',
-                                        right: 14,
-                                        transform: 'translateY(-50%)',
-                                        color: 'var(--muted)',
-                                        fontSize: '0.78rem',
-                                        pointerEvents: 'none',
-                                    }}
-                                >
-                                    sq ft
-                                </span>
-                            </div>
+                            <input
+                                type="text"
+                                maxLength={DETAIL_TEXT_MAX}
+                                value={data.garage_size}
+                                onChange={(e) =>
+                                    setData('garage_size', e.target.value)
+                                }
+                                placeholder="e.g. 120 sq ft"
+                            />
                             <FieldError message={errors.garage_size} />
                         </div>
                         <div className="form-group">

@@ -172,6 +172,8 @@ const PropertyDetail = () => {
         );
     };
 
+    const isPlainNumber = (v?: string | null) => !!v && /^\d[\d,.]*$/.test(v.trim());
+
     const unitSpecs = [
         { label: 'Bedroom', value: projectDetails.details?.bedroom, icon: Bed },
         {
@@ -206,8 +208,9 @@ const PropertyDetail = () => {
         },
         {
             label: 'Garage Size',
-            value: projectDetails.details?.garage_size
-                ? `${projectDetails.details.garage_size} sq ft`
+            // Free text: only add the unit to a bare number (e.g. "120"), not to "120 sq ft".
+            value: isPlainNumber(projectDetails.details?.garage_size)
+                ? `${projectDetails.details?.garage_size?.trim()} sq ft`
                 : projectDetails.details?.garage_size,
             icon: Ruler,
         },
@@ -511,7 +514,7 @@ const PropertyDetail = () => {
                                             {
                                                 icon: Ruler,
                                                 value: projectDetails.details?.apartment_size,
-                                                label: 'Sq Ft',
+                                                label: isPlainNumber(projectDetails.details?.apartment_size) ? 'Sq Ft' : 'Size',
                                             },
                                             {
                                                 icon: Calendar,
