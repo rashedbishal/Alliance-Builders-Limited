@@ -607,10 +607,9 @@ const PropertyDetail = () => {
                             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:rounded-3xl md:grid-cols-3 lg:col-span-7">
                                 {[
                                     {
-                                        label: 'Apartment Size',
-                                        value: projectDetails.size
-                                            ? `${projectDetails.size} sq ft`
-                                            : projectDetails.size,
+                                        // The project's overall size, shown exactly as typed in the CMS (unit included).
+                                        label: 'Project Size',
+                                        value: projectDetails.size,
                                         icon: Square,
                                     },
                                     {

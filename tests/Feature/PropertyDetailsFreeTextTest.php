@@ -18,11 +18,14 @@ class PropertyDetailsFreeTextTest extends TestCase
     use RefreshDatabase;
 
     private const FREE_TEXT = [
+        'size' => '5 Katha',
         'apartment_size' => '1,175 - 1,250 sq ft',
         'garage_size' => '120 sq ft (covered)',
         'bedroom' => '2-3',
         'bathroom' => 'Studio / 2',
     ];
+
+    private const DETAIL_FIELDS = ['apartment_size', 'garage_size', 'bedroom', 'bathroom'];
 
     protected function setUp(): void
     {
@@ -73,9 +76,10 @@ class PropertyDetailsFreeTextTest extends TestCase
         ], self::FREE_TEXT))
             ->assertSessionHasNoErrors();
 
-        $details = Project::where('project_id', '#300')->firstOrFail()->details;
-        foreach (self::FREE_TEXT as $field => $value) {
-            $this->assertSame($value, $details->{$field});
+        $project = Project::where('project_id', '#300')->firstOrFail();
+        $this->assertSame('5 Katha', $project->size);
+        foreach (self::DETAIL_FIELDS as $field) {
+            $this->assertSame(self::FREE_TEXT[$field], $project->details->{$field});
         }
     }
 
@@ -87,9 +91,10 @@ class PropertyDetailsFreeTextTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertSessionHas('success');
 
-        $details = $project->refresh()->details;
-        foreach (self::FREE_TEXT as $field => $value) {
-            $this->assertSame($value, $details->{$field});
+        $project->refresh();
+        $this->assertSame('5 Katha', $project->size);
+        foreach (self::DETAIL_FIELDS as $field) {
+            $this->assertSame(self::FREE_TEXT[$field], $project->details->{$field});
         }
     }
 
@@ -98,10 +103,11 @@ class PropertyDetailsFreeTextTest extends TestCase
         $project = $this->makeProject();
 
         // Integers (as a JSON client would send) and values the old integer rules rejected.
-        $this->update($project, ['apartment_size' => 60, 'garage_size' => '80', 'bedroom' => 12, 'bathroom' => '0'])
+        $this->update($project, ['size' => 12000, 'apartment_size' => 60, 'garage_size' => '80', 'bedroom' => 12, 'bathroom' => '0'])
             ->assertSessionHasNoErrors();
 
         $details = $project->refresh()->details;
+        $this->assertSame('12000', $project->size);
         $this->assertSame('60', $details->apartment_size);
         $this->assertSame('80', $details->garage_size);
         $this->assertSame('12', $details->bedroom);
@@ -123,9 +129,10 @@ class PropertyDetailsFreeTextTest extends TestCase
         $project = $this->makeProject();
 
         $this->update($project, [
+            'size' => str_repeat('a', 101),
             'apartment_size' => str_repeat('a', 101),
             'bedroom' => ['3'],
-        ])->assertSessionHasErrors(['apartment_size', 'bedroom']);
+        ])->assertSessionHasErrors(['size', 'apartment_size', 'bedroom']);
 
         $this->assertSame('3', $project->refresh()->details->bedroom);
     }
