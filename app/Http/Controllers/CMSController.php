@@ -50,10 +50,11 @@ class CMSController extends Controller
             'price' => 'nullable|integer|min:0',
             'floors' => ['nullable', 'regex:/^G\+[0-9]{1,2}$/'],
             'size' => 'nullable|integer|min:100|max:50000',
-            'apartment_size' => 'nullable|integer|min:100|max:50000',
-            'garage_size' => 'nullable|integer|min:100|max:50000',
-            'bedroom' => 'nullable|integer|min:0|max:10',
-            'bathroom' => 'nullable|integer|min:1|max:10',
+            // Free text (e.g. "1,175-1,250 sq ft", "2-3", "Studio"), not just numbers.
+            'apartment_size' => 'nullable|string|max:100',
+            'garage_size' => 'nullable|string|max:100',
+            'bedroom' => 'nullable|string|max:100',
+            'bathroom' => 'nullable|string|max:100',
             'apartment_direction' => 'nullable|in:North,North-East,East,South-East,South,South-West,West,North-West',
             'construction_start_date' => 'nullable|date',
             'handover_date' => 'nullable|date|after:construction_start_date',
@@ -86,6 +87,22 @@ class CMSController extends Controller
             'google_map_url' => $this->normalizeGoogleMapUrl($request->input('google_map_url')),
             'youtube_video_id' => $this->extractYoutubeId($request->input('youtube_video_id')),
         ]);
+    }
+
+    /**
+     * The unit-detail fields are free text, but a JSON client may still send a
+     * bare number (e.g. bedroom: 3); cast those to strings so the `string`
+     * rule accepts them instead of rejecting a perfectly valid value.
+     */
+    private function normalizeFreeTextDetails(Request $request): void
+    {
+        foreach (['apartment_size', 'garage_size', 'bedroom', 'bathroom'] as $key) {
+            $value = $request->input($key);
+
+            if (is_int($value) || is_float($value)) {
+                $request->merge([$key => (string) $value]);
+            }
+        }
     }
 
     private function extractYoutubeId(?string $value): ?string
@@ -373,6 +390,7 @@ class CMSController extends Controller
     public function saveProperty(Request $request)
     {
         $this->normalizeMediaLinks($request);
+        $this->normalizeFreeTextDetails($request);
 
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
@@ -465,6 +483,7 @@ class CMSController extends Controller
     public function updateProperty(Request $request)
     {
         $this->normalizeMediaLinks($request);
+        $this->normalizeFreeTextDetails($request);
 
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
