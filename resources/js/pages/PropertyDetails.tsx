@@ -231,7 +231,7 @@ const PropertyDetail = () => {
             <SavedAnimation show={showSaved} />
             <AppLayout>
                 <div className="bg-[#0a0a0a] text-white selection:bg-primary/30">
-                    <div className="container mx-auto max-w-7xl px-4 pt-36 sm:px-6 lg:px-8">
+                    <div className="container mx-auto max-w-7xl px-4 pt-36 sm:px-6 lg:px-8 lg:pt-30">
                         <PageBreadcrumb
                             items={[
                                 { label: 'Properties', href: '/properties' },
@@ -241,51 +241,55 @@ const PropertyDetail = () => {
                     </div>
 
                     {/* Hero + Gallery */}
-                    <section className="container mx-auto mb-6 max-w-7xl px-4 pt-4 pb-4 sm:px-6 lg:mb-8 lg:px-8 lg:pt-6 lg:pb-6">
+                    <section className="container mx-auto mb-6 max-w-7xl px-4 pt-4 pb-4 sm:px-6 lg:mb-8 lg:px-8 lg:pb-6">
                         <ScrollAnimation>
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-stretch">
-                                <div className="hidden lg:grid lg:h-[min(calc(100dvh-9.5rem),540px)] lg:grid-rows-3 lg:gap-3 lg:overflow-hidden">
-                                    {[0, 1, 2].map((index) => {
-                                        const img = images[index];
-                                        if (!img) {
-                                            return (
-                                                <div
-                                                    key={`thumb-slot-${index}`}
-                                                    className="h-full min-h-0 w-full"
-                                                    aria-hidden
-                                                />
-                                            );
-                                        }
+                                {/* Desktop thumbnails: absolutely filled so the column always matches the big image's height */}
+                                <div className="hidden lg:relative lg:block">
+                                    <div className="absolute inset-0 grid grid-rows-3 gap-3 overflow-hidden">
+                                        {[0, 1, 2].map((index) => {
+                                            const img = images[index];
+                                            if (!img) {
+                                                return (
+                                                    <div
+                                                        key={`thumb-slot-${index}`}
+                                                        className="h-full min-h-0 w-full"
+                                                        aria-hidden
+                                                    />
+                                                );
+                                            }
 
-                                        return (
-                                            <motion.button
-                                                key={index}
-                                                type="button"
-                                                onClick={() =>
-                                                    showImage(index)
-                                                }
-                                                className={`relative h-full max-h-full min-h-0 w-full overflow-hidden rounded-2xl border transition-all duration-300 ${
-                                                    activeImage === index
-                                                        ? 'border-sky-400/80 shadow-lg shadow-sky-500/40'
-                                                        : 'border-white/10 hover:border-sky-400/50'
-                                                }`}
-                                                whileHover={{ scale: 1.02 }}
-                                            >
-                                                <img
-                                                    src={img}
-                                                    alt={`${projectDetails.name}, view ${index + 1}`}
-                                                    loading="lazy"
-                                                    className="h-full w-full object-cover"
-                                                />
-                                                {activeImage === index && (
-                                                    <div className="pointer-events-none absolute inset-0 bg-sky-500/20" />
-                                                )}
-                                            </motion.button>
-                                        );
-                                    })}
+                                            return (
+                                                <motion.button
+                                                    key={index}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        showImage(index)
+                                                    }
+                                                    className={`relative h-full max-h-full min-h-0 w-full overflow-hidden rounded-2xl border transition-all duration-300 ${
+                                                        activeImage === index
+                                                            ? 'border-sky-400/80 shadow-lg shadow-sky-500/40'
+                                                            : 'border-white/10 hover:border-sky-400/50'
+                                                    }`}
+                                                    whileHover={{ scale: 1.02 }}
+                                                >
+                                                    <img
+                                                        src={img}
+                                                        alt={`${projectDetails.name}, view ${index + 1}`}
+                                                        loading="lazy"
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                    {activeImage === index && (
+                                                        <div className="pointer-events-none absolute inset-0 bg-sky-500/20" />
+                                                    )}
+                                                </motion.button>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
 
-                                <div className="relative h-[55svh] max-h-[620px] min-h-[300px] w-full overflow-hidden rounded-3xl border border-cyan-200/15 bg-gradient-to-br from-cyan-400/10 via-slate-900/60 to-slate-950/80 lg:h-[min(calc(100dvh-9.5rem),540px)] lg:max-h-none lg:min-h-0">
+                                {/* Desktop: 16:9 box (the CMS's recommended 1920×1080), narrowed on short windows so it always fits on screen */}
+                                <div className="relative h-[55svh] max-h-[620px] min-h-[300px] w-full overflow-hidden rounded-3xl border border-cyan-200/15 bg-gradient-to-br from-cyan-400/10 via-slate-900/60 to-slate-950/80 lg:aspect-video lg:h-auto lg:max-h-none lg:min-h-0 lg:max-w-[calc((100dvh-11.75rem)*16/9)] lg:self-start">
                                     {/* Slides in from the swipe direction; drag left/right to change photo */}
                                     <AnimatePresence
                                         initial={false}
@@ -332,12 +336,22 @@ const PropertyDetail = () => {
                                             className="absolute inset-0 h-full w-full cursor-grab overflow-hidden active:cursor-grabbing lg:cursor-default"
                                         >
                                             {images[activeImage] && (
-                                                <img
-                                                    src={images[activeImage]}
-                                                    alt={projectDetails.name}
-                                                    draggable={false}
-                                                    className="h-full w-full object-cover object-center select-none"
-                                                />
+                                                <>
+                                                    {/* Desktop: blurred copy fills any bands left by a non-16:9 photo */}
+                                                    <img
+                                                        src={images[activeImage]}
+                                                        alt=""
+                                                        aria-hidden
+                                                        draggable={false}
+                                                        className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl brightness-50 select-none lg:block"
+                                                    />
+                                                    <img
+                                                        src={images[activeImage]}
+                                                        alt={projectDetails.name}
+                                                        draggable={false}
+                                                        className="relative h-full w-full object-cover object-center select-none lg:object-contain"
+                                                    />
+                                                </>
                                             )}
                                             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(2_6_23/0.9)_0%,rgb(2_6_23/0.65)_16%,rgb(2_6_23/0.25)_32%,transparent_52%)]" />
                                         </motion.div>
