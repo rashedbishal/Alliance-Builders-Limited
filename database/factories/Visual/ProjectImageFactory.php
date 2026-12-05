@@ -3,10 +3,11 @@
 namespace Database\Factories\Visual;
 
 use App\Models\Properties\Project;
+use App\Models\Visual\ProjectImage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Visual\ProjectImage>
+ * @extends Factory<ProjectImage>
  */
 class ProjectImageFactory extends Factory
 {
@@ -18,14 +19,14 @@ class ProjectImageFactory extends Factory
     public function definition(): array
     {
         return [
-            'image'      => $this->faker->numerify('project-image-###') . '.jpg',
+            'image' => $this->faker->numerify('project-image-###').'.jpg',
             'project_id' => null, // Will be set by forProject() or in seeder
         ];
     }
 
-    public function forProject(\App\Models\Properties\Project $project): static
+    public function forProject(Project $project): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'project_id' => $project->project_id,
         ]);
     }

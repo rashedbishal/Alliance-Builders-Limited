@@ -2,10 +2,11 @@
 
 namespace Database\Factories\Releases;
 
+use App\Models\Releases\Popup;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Releases\Popup>
+ * @extends Factory<Popup>
  */
 class PopupFactory extends Factory
 {

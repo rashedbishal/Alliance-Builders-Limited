@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Visual\Carousel;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CarouselSeeder extends Seeder

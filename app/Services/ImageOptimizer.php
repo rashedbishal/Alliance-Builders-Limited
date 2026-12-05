@@ -105,10 +105,10 @@ class ImageOptimizer
                 }
 
                 $tempPath = tempnam(sys_get_temp_dir(), 'opt_img_').'.'.pathinfo($filename, PATHINFO_EXTENSION);
-                
+
                 if (str_ends_with(strtolower($filename), '.webp')) {
                     imagewebp($srcImage, $tempPath, $quality);
-                } else if (str_ends_with(strtolower($filename), '.png')) {
+                } elseif (str_ends_with(strtolower($filename), '.png')) {
                     imagepng($srcImage, $tempPath, 6);
                 } else {
                     imagejpeg($srcImage, $tempPath, $quality);

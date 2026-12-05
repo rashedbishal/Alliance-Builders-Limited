@@ -2,10 +2,11 @@
 
 namespace Database\Factories\Releases;
 
+use App\Models\Releases\MediaCoverage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Releases\MediaCoverage>
+ * @extends Factory<MediaCoverage>
  */
 class MediaCoverageFactory extends Factory
 {
@@ -17,10 +18,10 @@ class MediaCoverageFactory extends Factory
     public function definition(): array
     {
         return [
-            'media_title'    => $this->faker->sentence(5),
-            'media_type'     => $this->faker->randomElement(['newspaper', 'online', 'tv', 'magazine', 'radio']),
+            'media_title' => $this->faker->sentence(5),
+            'media_type' => $this->faker->randomElement(['newspaper', 'online', 'tv', 'magazine', 'radio']),
             'news_hyperlink' => $this->faker->url(),
-            'isFeatured'     => false,
+            'isFeatured' => false,
         ];
     }
 }

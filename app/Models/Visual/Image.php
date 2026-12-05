@@ -4,7 +4,6 @@ namespace App\Models\Visual;
 
 use App\Models\Properties\Project;
 use App\Models\Releases\MediaCoverage;
-use App\Models\Releases\Popup;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

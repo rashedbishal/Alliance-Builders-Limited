@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
 
 class Project extends Model
 {
-    use HasFactory, HasImage, HasVideo, HasFacilities, HasDetails, HasTags, HasMetadata;
+    use HasDetails, HasFacilities, HasFactory, HasImage, HasMetadata, HasTags, HasVideo;
 
     protected $fillable = [
         'name',
@@ -82,7 +82,7 @@ class Project extends Model
         return $this->belongsTo(ProjectType::class, 'project_type_id', 'id');
     }
 
-    public function projectImages(): hasMany
+    public function projectImages(): HasMany
     {
         return $this->hasMany(ProjectImage::class, 'project_id', 'project_id');
     }

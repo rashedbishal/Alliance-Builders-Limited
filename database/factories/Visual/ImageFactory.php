@@ -2,11 +2,15 @@
 
 namespace Database\Factories\Visual;
 
+use App\Models\Properties\Project;
+use App\Models\Releases\MediaCoverage;
+use App\Models\Releases\Popup;
 use App\Models\Visual\Gallery;
+use App\Models\Visual\Image;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Visual\Image>
+ * @extends Factory<Image>
  */
 class ImageFactory extends Factory
 {
@@ -18,43 +22,43 @@ class ImageFactory extends Factory
     public function definition(): array
     {
         return [
-            'path'           => $this->faker->numerify('image-###') . '.jpg',
-            'title'          => $this->faker->optional()->sentence(4),
-            'description'    => $this->faker->optional()->sentence(),
-            'imageable_id'   => null, // Will be set by forGallery() or other methods
+            'path' => $this->faker->numerify('image-###').'.jpg',
+            'title' => $this->faker->optional()->sentence(4),
+            'description' => $this->faker->optional()->sentence(),
+            'imageable_id' => null, // Will be set by forGallery() or other methods
             'imageable_type' => Gallery::class,
         ];
     }
 
     public function forGallery(Gallery $gallery): static
     {
-        return $this->state(fn(array $attributes) => [
-            'imageable_id'   => $gallery->id,
+        return $this->state(fn (array $attributes) => [
+            'imageable_id' => $gallery->id,
             'imageable_type' => Gallery::class,
         ]);
     }
 
-    public function forMediaCoverage(\App\Models\Releases\MediaCoverage $mediaCoverage): static
+    public function forMediaCoverage(MediaCoverage $mediaCoverage): static
     {
-        return $this->state(fn(array $attributes) => [
-            'imageable_id'   => $mediaCoverage->id,
-            'imageable_type' => \App\Models\Releases\MediaCoverage::class,
+        return $this->state(fn (array $attributes) => [
+            'imageable_id' => $mediaCoverage->id,
+            'imageable_type' => MediaCoverage::class,
         ]);
     }
 
-    public function forPopup(\App\Models\Releases\Popup $popup): static
+    public function forPopup(Popup $popup): static
     {
-        return $this->state(fn(array $attributes) => [
-            'imageable_id'   => $popup->id,
-            'imageable_type' => \App\Models\Releases\Popup::class,
+        return $this->state(fn (array $attributes) => [
+            'imageable_id' => $popup->id,
+            'imageable_type' => Popup::class,
         ]);
     }
 
-    public function forProject(\App\Models\Properties\Project $project): static
+    public function forProject(Project $project): static
     {
-        return $this->state(fn(array $attributes) => [
-            'imageable_id'   => $project->project_id,
-            'imageable_type' => \App\Models\Properties\Project::class,
+        return $this->state(fn (array $attributes) => [
+            'imageable_id' => $project->project_id,
+            'imageable_type' => Project::class,
         ]);
     }
 }
