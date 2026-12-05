@@ -1,7 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useState, useRef } from 'react';
 import { route } from 'ziggy-js';
-import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { MediaCoverage } from '@/cms/types/cms';
 
 const isWebp = (file: File) =>
@@ -11,50 +10,27 @@ const isWebp = (file: File) =>
 const MAX_SIZE_BYTES = 300 * 1024; // 300 KB limit
 
 interface Props {
-  mediaItems: MediaCoverage[];
+  /** The media entry being edited (the form starts from its saved values). */
+  item: MediaCoverage;
+  /** Called after a successful save (the parent remounts the form to reload the saved data). */
+  onSaved: () => void;
+  onBack: () => void;
 }
 
-export default function MediaEdit({ mediaItems }: Props) {
-  const [selectedId, setSelectedId] = useState('');
-  const [existingImage, setExistingImage] = useState<string | null>(null);
+export default function MediaEditForm({ item, onSaved, onBack }: Props) {
+  const existingImage = item.image?.path ?? null;
   const [preview, setPreview] = useState<string | null>(null);
   const [objectFit, setObjectFit] = useState<'contain' | 'cover'>('contain');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const { data, setData, post, processing, errors, reset, setError, clearErrors } = useForm({
-    media_id: '',
-    media_title: '',
-    media_type: '',
-    news_hyperlink: '',
-    isFeatured: false as boolean,
+  const { data, setData, post, processing, errors, setError, clearErrors } = useForm({
+    media_id: String(item.id),
+    media_title: item.media_title,
+    media_type: item.media_type,
+    news_hyperlink: item.news_hyperlink,
+    isFeatured: !!item.isFeatured as boolean,
     image: null as File | null,
   });
-
-  const handleSelect = (id: string) => {
-    setSelectedId(id);
-    reset();
-    clearErrors();
-    setPreview(null);
-    if (fileRef.current) fileRef.current.value = '';
-
-    if (!id) {
-      setExistingImage(null);
-      return;
-    }
-
-    const item = mediaItems.find(m => String(m.id) === id);
-    if (!item) return;
-
-    setData({
-      media_id: String(item.id),
-      media_title: item.media_title,
-      media_type: item.media_type,
-      news_hyperlink: item.news_hyperlink,
-      isFeatured: !!item.isFeatured,
-      image: null,
-    });
-    setExistingImage(item.image?.path ?? null);
-  };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -84,19 +60,18 @@ export default function MediaEdit({ mediaItems }: Props) {
     post(route('update-media'), {
         forceFormData: true,
         preserveScroll: true,
+        onSuccess: (page) => {
+            // Stay on the form; the parent remounts it so it shows the saved data.
+            if (!page.props.flash?.error) {
+                onSaved();
+            }
+        },
     });
   };
 
   const displayedImage = preview ?? existingImage;
 
   return (
-    <CMSLayout title="Edit Media Coverage" breadcrumb="Media Coverage Management / Edit Media">
-      <div className="page-header">
-        <h2>Edit Media Coverage</h2>
-        <p>Update an existing media coverage entry</p>
-        <div className="gold-line" />
-      </div>
-
       <div className="section-card">
         <div className="section-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -107,21 +82,6 @@ export default function MediaEdit({ mediaItems }: Props) {
           Media Details
         </div>
 
-        <div className="form-group">
-          <label>Select Media Entry</label>
-          <select
-            value={selectedId}
-            onChange={e => handleSelect(e.target.value)}
-            className="h-10"
-          >
-            <option value="">Select a media entry to edit...</option>
-            {mediaItems.map(item => (
-              <option key={item.id} value={item.id}>{item.media_title}</option>
-            ))}
-          </select>
-        </div>
-
-        {selectedId && (
           <form onSubmit={handleSubmit}>
             <div className="form-row cols-2">
               <div className="form-group">
@@ -303,13 +263,11 @@ export default function MediaEdit({ mediaItems }: Props) {
               <button type="submit" className="btn-primary" disabled={processing}>
                 {processing ? 'Saving...' : 'Save Changes'}
               </button>
-              <button type="button" className="btn-secondary" onClick={() => handleSelect('')}>
+              <button type="button" className="btn-secondary" onClick={onBack}>
                 Cancel
               </button>
             </div>
           </form>
-        )}
       </div>
-    </CMSLayout>
   );
 }

@@ -25,6 +25,7 @@ use App\Services\RichTextSanitizer;
 use App\Services\Seo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -181,37 +182,72 @@ class CMSController extends Controller
         return Inertia::render('cms/property/Add', compact('types', 'locations', 'facilities', 'tags'));
     }
 
-    public function propertyUpdate()
-    {
-        $types = ProjectType::select('id', 'name')->get();
-        $locations = Location::select('id', 'name')->orderBy('name')->get();
-        $facilities = Facility::select('id', 'name')->get();
-        $tags = Tag::select('id', 'name')->get();
-        $projects = Project::with('tags', 'details', 'projectImages', 'facilities', 'location')->get();
+    /** Rows per page on the CMS "Manage" lists. */
+    private const MANAGE_PER_PAGE = 10;
 
-        //        return view('property.update', compact('types', 'locations', 'facilities', 'tags', 'projects'));
-        return Inertia::render('cms/property/Update', compact('types', 'locations', 'facilities', 'tags'));
+    /** The trimmed `search` query value of a Manage list ('' when absent). */
+    private function manageSearch(Request $request): string
+    {
+        return trim((string) $request->query('search', ''));
     }
 
-    public function propertyByType(Request $request)
+    /** The `edit` query value of a Manage list: the id of the item whose form is open, or null. */
+    private function manageEditId(Request $request): ?int
     {
-        return Project::where('project_type_id', $request->type)
-            ->select('id', 'name')
-            ->get();
+        $id = $request->query('edit');
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * When a page past the end is requested (e.g. after deleting the last row of
+     * the last page), the redirect to the last page that has rows; otherwise null.
+     */
+    private function redirectPastLastPage(LengthAwarePaginator $paginator)
+    {
+        if ($paginator->isEmpty() && $paginator->currentPage() > 1 && $paginator->total() > 0) {
+            return redirect()->to($paginator->url($paginator->lastPage()));
+        }
+
+        return null;
+    }
+
+    public function propertyManage(Request $request)
+    {
+        $search = $this->manageSearch($request);
+        $type = is_numeric($request->query('type')) ? (int) $request->query('type') : null;
+
+        $projects = Project::query()
+            ->select('id', 'name', 'project_id', 'project_type_id', 'location_id', 'handover_date', 'isFeatured', 'created_at', 'updated_at')
+            ->with(['projectType:id,name', 'location:id,name', 'image'])
+            ->withCount('projectImages')
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('project_id', 'like', "%{$search}%")
+                ->orWhere('address', 'like', "%{$search}%")))
+            ->when($type, fn ($query) => $query->where('project_type_id', $type))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(self::MANAGE_PER_PAGE)
+            ->withQueryString();
+
+        if ($redirect = $this->redirectPastLastPage($projects)) {
+            return $redirect;
+        }
+
+        return Inertia::render('cms/property/Manage', [
+            'projects' => $projects,
+            'filters' => ['search' => $search, 'type' => $type, 'edit' => $this->manageEditId($request)],
+            'types' => ProjectType::select('id', 'name')->get(),
+            'locations' => Location::select('id', 'name')->orderBy('name')->get(),
+            'facilities' => Facility::select('id', 'name')->get(),
+            'tags' => Tag::select('id', 'name')->get(),
+        ]);
     }
 
     public function propertyData($id)
     {
         return Project::with('tags', 'details', 'projectImages', 'facilities', 'location', 'image')->where('id', $id)->first();
-    }
-
-    public function propertyRemove()
-    {
-        $types = ProjectType::select('id', 'name')->get();
-        $projects = Project::with('tags', 'details', 'projectImages', 'facilities', 'location')->get();
-
-        //        return view('property.remove', compact('types', 'projects'));
-        return Inertia::render('cms/property/Remove', compact('types'));
     }
 
     public function mediaAdd()
@@ -220,19 +256,30 @@ class CMSController extends Controller
         return Inertia::render('cms/media/Add');
     }
 
-    public function mediaRemove()
+    public function mediaManage(Request $request)
     {
-        $mediaItems = MediaCoverage::with('image')->paginate(7);
+        $search = $this->manageSearch($request);
+        $editId = $this->manageEditId($request);
 
-        //        return view('media.remove', compact('mediaItems'));
-        return Inertia::render('cms/media/Remove', compact('mediaItems'));
-    }
+        $mediaItems = MediaCoverage::with('image')
+            ->select('id', 'media_title', 'media_type', 'news_hyperlink', 'isFeatured', 'created_at')
+            ->when($search !== '', fn ($query) => $query->where('media_title', 'like', "%{$search}%"))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(self::MANAGE_PER_PAGE)
+            ->withQueryString();
 
-    public function mediaEdit()
-    {
-        $mediaItems = MediaCoverage::with('image')->select('id', 'media_title', 'media_type', 'news_hyperlink', 'isFeatured')->get();
+        if ($redirect = $this->redirectPastLastPage($mediaItems)) {
+            return $redirect;
+        }
 
-        return Inertia::render('cms/media/Edit', compact('mediaItems'));
+        return Inertia::render('cms/media/Manage', [
+            'mediaItems' => $mediaItems,
+            'filters' => ['search' => $search, 'edit' => $editId],
+            'editing' => $editId ? MediaCoverage::with('image')
+                ->select('id', 'media_title', 'media_type', 'news_hyperlink', 'isFeatured', 'updated_at')
+                ->find($editId) : null,
+        ]);
     }
 
     public function galleryAdd()
@@ -1308,10 +1355,28 @@ class CMSController extends Controller
             ->with('success', 'Facility added successfully.');
     }
 
-    public function facilityUpdate()
+    public function facilityManage(Request $request)
     {
-        return Inertia::render('cms/facility/Update', [
-            'facilities' => Facility::orderBy('name')->get(),
+        $search = $this->manageSearch($request);
+        $editId = $this->manageEditId($request);
+
+        $facilities = Facility::query()
+            ->select('id', 'name')
+            ->withCount('projects')
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(self::MANAGE_PER_PAGE)
+            ->withQueryString();
+
+        if ($redirect = $this->redirectPastLastPage($facilities)) {
+            return $redirect;
+        }
+
+        return Inertia::render('cms/facility/Manage', [
+            'facilities' => $facilities,
+            'filters' => ['search' => $search, 'edit' => $editId],
+            'editing' => $editId ? Facility::select('id', 'name', 'updated_at')->find($editId) : null,
         ]);
     }
 
@@ -1324,15 +1389,8 @@ class CMSController extends Controller
 
         Facility::findOrFail($request->id)->update(['name' => $request->name]);
 
-        return redirect()->route('facility-update')
+        return redirect()->back()
             ->with('success', 'Facility updated successfully.');
-    }
-
-    public function facilityDelete()
-    {
-        return Inertia::render('cms/facility/Delete', [
-            'facilities' => Facility::orderBy('name')->get(),
-        ]);
     }
 
     public function facilityDestroy(Request $request)
@@ -1343,7 +1401,7 @@ class CMSController extends Controller
 
         Facility::findOrFail($request->id)->delete();
 
-        return redirect()->route('facility-delete')
+        return redirect()->back()
             ->with('success', 'Facility deleted successfully.');
     }
 
@@ -1374,10 +1432,30 @@ class CMSController extends Controller
             ->with('success', 'Tag added successfully.');
     }
 
-    public function tagUpdate()
+    public function tagManage(Request $request)
     {
-        return Inertia::render('cms/tag/Update', [
-            'tags' => Tag::orderBy('name')->get(),
+        $search = $this->manageSearch($request);
+        $editId = $this->manageEditId($request);
+
+        $tags = Tag::query()
+            ->select('id', 'name', 'description')
+            ->withCount('projects')
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")))
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(self::MANAGE_PER_PAGE)
+            ->withQueryString();
+
+        if ($redirect = $this->redirectPastLastPage($tags)) {
+            return $redirect;
+        }
+
+        return Inertia::render('cms/tag/Manage', [
+            'tags' => $tags,
+            'filters' => ['search' => $search, 'edit' => $editId],
+            'editing' => $editId ? Tag::select('id', 'name', 'description', 'updated_at')->find($editId) : null,
         ]);
     }
 
@@ -1394,15 +1472,8 @@ class CMSController extends Controller
             'description' => $request->description,
         ]);
 
-        return redirect()->route('tag-update')
+        return redirect()->back()
             ->with('success', 'Tag updated successfully.');
-    }
-
-    public function tagDelete()
-    {
-        return Inertia::render('cms/tag/Delete', [
-            'tags' => Tag::orderBy('name')->get(),
-        ]);
     }
 
     public function tagDestroy(Request $request)
@@ -1413,7 +1484,7 @@ class CMSController extends Controller
 
         Tag::findOrFail($request->id)->delete();
 
-        return redirect()->route('tag-delete')
+        return redirect()->back()
             ->with('success', 'Tag deleted successfully.');
     }
 

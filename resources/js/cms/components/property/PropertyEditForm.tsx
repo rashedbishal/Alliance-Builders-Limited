@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { route } from 'ziggy-js';
-import CMSLayout from '@/cms/layouts/CMSLayout';
+import { EditItemMissing } from '@/cms/components/ManageList';
 import type { ProjectType, Location, Facility, Tag, Project } from '@/cms/types/cms';
 
 const isWebp = (file: File) =>
@@ -59,21 +59,23 @@ const FieldError = ({ message }: { message?: string }) => {
 };
 
 interface Props {
+  /** DB id of the project to edit; its data is loaded on mount. */
+  projectId: number;
   types: ProjectType[];
   locations: Location[];
   facilities: Facility[];
   tags: Tag[];
+  /** Called after a successful save (the parent remounts the form to reload the saved data). */
+  onSaved: () => void;
+  onBack: () => void;
 }
 
-export default function PropertyUpdate({ types, locations, facilities, tags }: Props) {
-  const [selectedType, setSelectedType] = useState('');
-  const [selectedProjectId, setSelectedProjectId] = useState('');
-  const [projectOptions, setProjectOptions] = useState<{ id: number; name: string }[]>([]);
-  const [loadingProjects, setLoadingProjects] = useState(false);
+export default function PropertyEditForm({ projectId, types, locations, facilities, tags, onSaved, onBack }: Props) {
   const [loadingData, setLoadingData] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
-  const { data, setData, post, transform, processing, errors, reset, setError, clearErrors } = useForm({
+  const { data, setData, post, transform, processing, errors, setError, clearErrors } = useForm({
     project_id_db: '',
     name: '', address: '', google_map_url: '', price: '',
     size: '', floors: '', construction_start_date: '', handover_date: '',
@@ -96,31 +98,19 @@ export default function PropertyUpdate({ types, locations, facilities, tags }: P
       const thumbRef = useRef<HTMLInputElement>(null);
       const imagesRef = useRef<HTMLInputElement>(null);
 
-  const fetchProjectsByType = async (typeId: string) => {
-    setSelectedType(typeId);
-    setSelectedProjectId('');
+  const fetchProjectData = async (id: number) => {
     setLoaded(false);
-    reset();
-    setProjectOptions([]);
-    if (!typeId) return;
-    setLoadingProjects(true);
-    try {
-      const res = await fetch(`/cms/properties/by-type?type=${typeId}`);
-      const data = await res.json();
-      setProjectOptions(data);
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
-
-  const fetchProjectData = async (id: string) => {
-    setSelectedProjectId(id);
-    setLoaded(false);
-    if (!id) return;
+    setNotFound(false);
     setLoadingData(true);
     try {
-      const res = await fetch(`/cms/properties/${id}/data`);
-      const project: Project = await res.json();
+      const res = await fetch(route('property-data', id));
+      // The endpoint answers with an empty body when the id doesn't exist.
+      const text = await res.text();
+      const project: Project | null = text ? JSON.parse(text) : null;
+      if (!project) {
+        setNotFound(true);
+        return;
+      }
       setData({
         project_id_db: String(project.id),
         name: project.name ?? '',
@@ -170,6 +160,11 @@ export default function PropertyUpdate({ types, locations, facilities, tags }: P
       setLoadingData(false);
     }
   };
+
+  useEffect(() => {
+    fetchProjectData(projectId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   const toggleFacility = (id: number) => {
     setData('facilities', data.facilities.includes(id)
@@ -287,95 +282,31 @@ export default function PropertyUpdate({ types, locations, facilities, tags }: P
             forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => {
+                // Stay on the form; the parent remounts it so it reloads the saved data.
                 if (!page.props.flash?.error) {
-                    setSelectedType('');
-                    setSelectedProjectId('');
-                    setProjectOptions([]);
-                    setLoaded(false);
+                    onSaved();
                 }
             },
         });
     };
 
-  return (
-      <CMSLayout
-          title="Update Property"
-          breadcrumb="Property Management / Update Property"
-      >
-          <div className="page-header">
-              <h2>Update Property</h2>
-              <p>Select and update an existing project</p>
-              <div className="gold-line" />
-          </div>
+  if (notFound) {
+      return <EditItemMissing noun="property" onBack={onBack} />;
+  }
 
-          {/* Project Selector */}
-          <div className="section-card">
-              <div className="section-title">
-                  <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                  >
-                      <circle cx="11" cy="11" r="8" />
-                      <path d="M21 21l-4.35-4.35" />
-                  </svg>
-                  Select Project
-              </div>
-              <div className="form-row cols-2">
-                  <div className="form-group">
-                      <label>
-                          Project Type{' '}
-                          <span style={{ color: '#FF8080' }}>*</span>
-                      </label>
-                      <select
-                          value={selectedType}
-                          onChange={(e) => fetchProjectsByType(e.target.value)}
-                          className="h-10"
-                      >
-                          <option value="">Select Project Type</option>
-                          {types.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                  {t.name}
-                              </option>
-                          ))}
-                      </select>
-                  </div>
-                  <div className="form-group">
-                      <label>
-                          Project Name{' '}
-                          <span style={{ color: '#FF8080' }}>*</span>
-                      </label>
-                      <select
-                          value={selectedProjectId}
-                          onChange={(e) => fetchProjectData(e.target.value)}
-                          disabled={!selectedType || loadingProjects}
-                          className="h-10"
-                      >
-                          <option value="">Select Project Name</option>
-                          {projectOptions.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                  {p.name}
-                              </option>
-                          ))}
-                      </select>
-                  </div>
-              </div>
-              {(loadingProjects || loadingData) && (
-                  <p
-                      style={{
-                          fontSize: '0.8rem',
-                          color: 'var(--muted)',
-                          marginTop: -8,
-                      }}
-                  >
-                      ⏳{' '}
-                      {loadingProjects
-                          ? 'Loading projects...'
-                          : 'Loading project data...'}
-                  </p>
-              )}
-          </div>
+  return (
+      <>
+          {loadingData && (
+              <p
+                  style={{
+                      fontSize: '0.8rem',
+                      color: 'var(--muted)',
+                      marginBottom: 16,
+                  }}
+              >
+                  ⏳ Loading project data...
+              </p>
+          )}
 
           {loaded && (
               <form onSubmit={handleSubmit}>
@@ -1256,6 +1187,6 @@ export default function PropertyUpdate({ types, locations, facilities, tags }: P
                   </div>
               </form>
           )}
-      </CMSLayout>
+      </>
   );
 }

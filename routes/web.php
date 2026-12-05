@@ -16,22 +16,24 @@ Route::controller(CMSController::class)->middleware(['auth', 'verified'])->group
     Route::get('property/add', 'propertyAdd')->name('property-add');
     Route::post('save/property', 'saveProperty')->name('save-property');
 
-    Route::get('property/update', 'propertyUpdate')->name('property-update');
-    Route::get('cms/properties/by-type', 'propertyByType')->name('property-by-type');
+    // Manage = list + edit + delete. The old Update/Remove URLs redirect to it.
+    Route::get('cms/properties', 'propertyManage')->name('property-manage');
+    Route::get('property/update', fn () => redirect()->route('property-manage'));
+    Route::get('property/remove', fn () => redirect()->route('property-manage'));
     Route::get('cms/properties/{id}/data', 'propertyData')->name('property-data');
     Route::post('property/image/destroy', 'destroyPropertyImage')->name('destroy-property-image');
     Route::post('update/property', 'updateProperty')->name('update-property');
 
-    Route::get('property/remove', 'propertyRemove')->name('property-remove');
     Route::post('destroy/property', 'destroyProperty')->name('destroy-property');
 
     Route::get('media/add', 'mediaAdd')->name('media-add');
     Route::post('save/media', 'saveMedia')->name('save-media');
 
-    Route::get('media/edit', 'mediaEdit')->name('media-edit');
+    Route::get('cms/media', 'mediaManage')->name('media-manage');
+    Route::get('media/edit', fn () => redirect()->route('media-manage'));
+    Route::get('media/remove', fn () => redirect()->route('media-manage'));
     Route::post('update/media', 'updateMedia')->name('update-media');
 
-    Route::get('media/remove', 'mediaRemove')->name('media-remove');
     Route::post('destroy/media', 'destroyMedia')->name('destroy-media');
 
     Route::get('gallery/add', 'galleryAdd')->name('gallery-add');
@@ -66,20 +68,20 @@ Route::controller(CMSController::class)->middleware(['auth', 'verified'])->group
     Route::get('facility/add', 'facilityAdd')->name('facility-add');
     Route::post('facility/store', 'facilityStore')->name('facility-store');
 
-    Route::get('facility/update', 'facilityUpdate')->name('facility-update');
+    Route::get('cms/facilities', 'facilityManage')->name('facility-manage');
+    Route::get('facility/update', fn () => redirect()->route('facility-manage'));
+    Route::get('facility/delete', fn () => redirect()->route('facility-manage'));
     Route::post('facility/update', 'facilityUpdateStore')->name('facility-update-store');
-
-    Route::get('facility/delete', 'facilityDelete')->name('facility-delete');
     Route::post('facility/destroy', 'facilityDestroy')->name('facility-destroy');
 
     // ── Tag Config ───────────────────────────────────────────────
     Route::get('tag/add', 'tagAdd')->name('tag-add');
     Route::post('tag/store', 'tagStore')->name('tag-store');
 
-    Route::get('tag/update', 'tagUpdate')->name('tag-update');
+    Route::get('cms/tags', 'tagManage')->name('tag-manage');
+    Route::get('tag/update', fn () => redirect()->route('tag-manage'));
+    Route::get('tag/delete', fn () => redirect()->route('tag-manage'));
     Route::post('tag/update', 'tagUpdateStore')->name('tag-update-store');
-
-    Route::get('tag/delete', 'tagDelete')->name('tag-delete');
     Route::post('tag/destroy', 'tagDestroy')->name('tag-destroy');
 
     Route::get('/cms/feedback', [CMSController::class, 'feedbackIndex'])->name('feedback-index');

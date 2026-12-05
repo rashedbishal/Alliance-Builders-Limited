@@ -246,6 +246,42 @@ export default function CMSLayout({
 
         .h-10 { height: 40px; }
 
+        /* Manage lists (components/ManageList.tsx) */
+        .manage-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .manage-add-btn { text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+        .manage-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        .manage-search { position: relative; flex: 1 1 260px; max-width: 420px; }
+        .manage-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+        .manage-search input[type="text"] { padding-left: 36px; padding-right: 34px; height: 40px; }
+        .manage-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.75rem; padding: 4px 6px; }
+        .manage-search-clear:hover { color: var(--gold); }
+        .manage-toolbar select { width: auto; min-width: 180px; height: 40px; }
+        .manage-count { margin-left: auto; font-size: 0.72rem; }
+        .manage-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+        .manage-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        .manage-table th { padding: 12px 16px; background: var(--darker); border-bottom: 1px solid var(--border); color: var(--gold); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+        .manage-table td { padding: 12px 16px; border-bottom: 1px solid rgba(201,168,76,0.07); color: var(--muted); vertical-align: middle; }
+        .manage-table tbody tr:last-child td { border-bottom: none; }
+        .manage-table tbody tr:hover td { background: rgba(201,168,76,0.04); }
+        .manage-empty { text-align: center !important; padding: 48px 16px !important; }
+        .manage-thumb { width: 64px; height: 48px; border-radius: 6px; object-fit: cover; display: block; border: 1px solid var(--border); background: var(--darker); }
+        .manage-thumb-empty { width: 64px; height: 48px; border-radius: 6px; border: 1px solid var(--border); background: var(--darker); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .manage-primary { color: var(--text); font-weight: 500; }
+        .manage-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+        .manage-actions { display: flex; gap: 8px; justify-content: flex-end; }
+        .manage-action-btn { padding: 7px 14px !important; font-size: 0.75rem !important; white-space: nowrap; }
+        .manage-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+        .manage-pagination-info { font-size: 0.78rem; color: var(--muted); }
+        .manage-pagination-pages { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .manage-pagination-pages button { min-width: 34px; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+        .manage-pagination-pages button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+        .manage-pagination-pages button.active { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold); cursor: default; }
+        .manage-pagination-pages button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .manage-page-gap { color: var(--muted); font-size: 0.78rem; padding: 0 2px; }
+        .manage-back-btn { padding: 8px 18px !important; font-size: 0.8rem !important; margin-bottom: 18px; }
+        .cms-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; animation: slideUp 0.2s ease; }
+        .cms-modal { background: var(--surface); border: 1px solid rgba(255,80,80,0.3); border-radius: 14px; padding: 28px; width: 100%; max-width: 480px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+
         .toggle-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; }
         .toggle-slider { position: relative; width: 52px; height: 28px; background: var(--surface2); border: 1px solid rgba(201,168,76,0.2); border-radius: 34px; transition: all 0.3s ease; flex-shrink: 0; }
         .toggle-slider::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: var(--muted); border-radius: 50%; transition: all 0.3s ease; }
@@ -452,16 +488,10 @@ export default function CMSLayout({
                                 Add Media
                             </Link>
                             <Link
-                                href={route('media-edit')}
-                                className={`submenu-link ${currentRoute('media-edit') ? 'submenu-link-active' : ''}`}
+                                href={route('media-manage')}
+                                className={`submenu-link ${currentRoute('media-manage') ? 'submenu-link-active' : ''}`}
                             >
-                                Edit Media
-                            </Link>
-                            <Link
-                                href={route('media-remove')}
-                                className={`submenu-link ${currentRoute('media-remove') ? 'submenu-link-active' : ''}`}
-                            >
-                                Remove Media
+                                Manage Media
                             </Link>
                         </div>
                     </div>
@@ -505,16 +535,10 @@ export default function CMSLayout({
                                 Add Property
                             </Link>
                             <Link
-                                href={route('property-update')}
-                                className={`submenu-link ${currentRoute('property-update') ? 'submenu-link-active' : ''}`}
+                                href={route('property-manage')}
+                                className={`submenu-link ${currentRoute('property-manage') ? 'submenu-link-active' : ''}`}
                             >
-                                Update Property
-                            </Link>
-                            <Link
-                                href={route('property-remove')}
-                                className={`submenu-link ${currentRoute('property-remove') ? 'submenu-link-active' : ''}`}
-                            >
-                                Remove Property
+                                Manage Properties
                             </Link>
                         </div>
                     </div>
@@ -645,16 +669,10 @@ export default function CMSLayout({
                                 Add Facility
                             </Link>
                             <Link
-                                href={route('facility-update')}
-                                className={`submenu-link ${currentRoute('facility-update') ? 'submenu-link-active' : ''}`}
+                                href={route('facility-manage')}
+                                className={`submenu-link ${currentRoute('facility-manage') ? 'submenu-link-active' : ''}`}
                             >
-                                Update Facility
-                            </Link>
-                            <Link
-                                href={route('facility-delete')}
-                                className={`submenu-link ${currentRoute('facility-delete') ? 'submenu-link-active' : ''}`}
-                            >
-                                Delete Facility
+                                Manage Facilities
                             </Link>
 
                             {/* Tag Config sub-group label */}
@@ -678,16 +696,10 @@ export default function CMSLayout({
                                 Add Tag
                             </Link>
                             <Link
-                                href={route('tag-update')}
-                                className={`submenu-link ${currentRoute('tag-update') ? 'submenu-link-active' : ''}`}
+                                href={route('tag-manage')}
+                                className={`submenu-link ${currentRoute('tag-manage') ? 'submenu-link-active' : ''}`}
                             >
-                                Update Tag
-                            </Link>
-                            <Link
-                                href={route('tag-delete')}
-                                className={`submenu-link ${currentRoute('tag-delete') ? 'submenu-link-active' : ''}`}
-                            >
-                                Delete Tag
+                                Manage Tags
                             </Link>
                         </div>
                     </div>
