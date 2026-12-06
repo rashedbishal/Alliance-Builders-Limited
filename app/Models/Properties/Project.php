@@ -74,7 +74,12 @@ class Project extends Model
 
     public function resolveRouteBinding($value, $field = null)
     {
-        return $this->whereRaw("REPLACE(LOWER(name), ' ', '-') = ?", [$value])->firstOrFail();
+        // Links, the sitemap and SEO all use the `slug` column (Str::slug of the name, rebuilt on every
+        // rename), so match that first. Names with "&", ".", "'" etc. slugify differently from a plain
+        // lower-case/space-to-dash, which is why matching on the name alone 404'd them. The name match
+        // stays as a fallback for older rows and bookmarks.
+        return $this->where('slug', $value)->first()
+            ?? $this->whereRaw("REPLACE(LOWER(name), ' ', '-') = ?", [$value])->firstOrFail();
     }
 
     public function projectType(): BelongsTo
