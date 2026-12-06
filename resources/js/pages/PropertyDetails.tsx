@@ -174,7 +174,16 @@ const PropertyDetail = () => {
 
     const isPlainNumber = (v?: string | null) => !!v && /^\d[\d,.]*$/.test(v.trim());
 
-    const unitSpecs = [
+    const unitSpecs: { label: string; value?: string | null; icon: typeof Bed; full?: boolean }[] = [
+        {
+            label: 'Apartment Size',
+            // Free text and possibly long: add the unit only to a bare number, and show it in full.
+            value: isPlainNumber(projectDetails.details?.apartment_size)
+                ? `${projectDetails.details?.apartment_size?.trim()} sq ft`
+                : projectDetails.details?.apartment_size?.trim(),
+            icon: Ruler,
+            full: true,
+        },
         { label: 'Bedroom', value: projectDetails.details?.bedroom, icon: Bed },
         {
             label: 'Bathroom',
@@ -771,6 +780,7 @@ const PropertyDetail = () => {
                                             'Parking Slots': Car,
                                             'Garage No.': Warehouse,
                                             'Garage Size': Ruler,
+                                            'Apartment Size': Ruler,
                                         };
                                         const SUMMARY: Record<string, [string, string]> = {
                                             Bedroom: ['bedroom', 'bedrooms'],
@@ -877,7 +887,7 @@ const PropertyDetail = () => {
                                                                             transition: { duration: 0.5, ease },
                                                                         },
                                                                     }}
-                                                                    className="flex items-center justify-between gap-4 py-4"
+                                                                    className={`flex justify-between gap-4 py-4 ${spec.full ? 'items-start' : 'items-center'}`}
                                                                 >
                                                                     <span className="flex shrink-0 items-center gap-3 text-base text-white/85">
                                                                         <Icon className="h-5 w-5 shrink-0 text-white/60" />
@@ -921,14 +931,16 @@ const PropertyDetail = () => {
                                                     </div>
                                                     <span
                                                         className="min-w-0 flex-1 basis-full text-right text-base leading-snug font-light tracking-tight [overflow-wrap:anywhere] transition-colors group-hover:text-primary sm:basis-auto sm:text-lg lg:text-xl"
-                                                        style={{
-                                                            display:
-                                                                '-webkit-box',
-                                                            WebkitLineClamp: 2,
-                                                            WebkitBoxOrient:
-                                                                'vertical',
-                                                            overflow: 'hidden',
-                                                        }}
+                                                        style={
+                                                            spec.full
+                                                                ? undefined
+                                                                : {
+                                                                      display: '-webkit-box',
+                                                                      WebkitLineClamp: 2,
+                                                                      WebkitBoxOrient: 'vertical',
+                                                                      overflow: 'hidden',
+                                                                  }
+                                                        }
                                                         title={String(
                                                             spec.value,
                                                         )}
