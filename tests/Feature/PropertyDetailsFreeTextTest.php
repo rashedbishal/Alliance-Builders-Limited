@@ -143,7 +143,7 @@ class PropertyDetailsFreeTextTest extends TestCase
 
         $this->update($project, [
             'size' => str_repeat('a', 101),
-            'apartment_size' => str_repeat('a', 101),
+            'apartment_size' => str_repeat('a', 301),
             'bedroom' => ['3'],
         ])->assertSessionHasErrors(['size', 'apartment_size', 'bedroom']);
 

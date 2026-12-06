@@ -39,7 +39,7 @@ Laravel 12 + Inertia.js + React 19 (TypeScript) site for Alliance Builders Limit
 - **Order matters:** `PageController` ends with a root-level `{project:slug}` catch-all (`propertyDetails`), so any new top-level public GET route must be registered *before* that route (as `/career` is), or it gets swallowed and 404s as a missing project.
 - CMS routes are not RESTful or uniformly prefixed: many are flat names like `update/property`, `save/media`, `destroy/property`, `facility/store` (GET pages + POST actions that take ids in the request body/query); newer ones use `cms/...`. Follow the style of the neighbouring feature when adding routes.
 - Properties, media, facilities and tags are each edited and deleted from a single **Manage** page (`cms/properties`, `cms/media`, `cms/facilities`, `cms/tags`; route names `*-manage`). The old GET pages (`property/update`, `property/remove`, `media/edit`, `media/remove`, `facility/update|delete`, `tag/update|delete`) are now closure redirects to them; keep those so old bookmarks work. Their POST save/delete actions are unchanged and redirect `back()`, which returns the user to the same Manage URL (search, page and `?edit=ID` included).
-- `routes/settings.php` — profile/password/2FA/appearance settings, auth-gated.
+- `routes/settings.php` — profile/password/appearance settings, auth-gated.
 - `routes/console.php` — artisan commands.
 
 ### Inertia page resolution
@@ -67,7 +67,7 @@ Shared relationship/behavior logic is factored into traits under `app/Concerns/`
 - `CMSController` — all admin CRUD for carousels, projects, media, galleries, popups, testimonials, config entities (facilities, tags), site settings + admin credentials (`cms/settings`), legal pages (`cms/legal-pages`), and page content (`cms/page-content`). Rendered from `resources/js/cms/pages`. Also handles feedback export to XLSX via PhpSpreadsheet. When making a piece of public-site text editable, the existing pattern is to add a field to a `PageContent` key (edited in `cms/page-content/Index.tsx`) rather than a new table. The `*Manage` actions share private helpers (`MANAGE_PER_PAGE` = 10, `manageSearch()`, `manageEditId()`, `redirectPastLastPage()`): they render a `->paginate()->withQueryString()` list, a `filters` prop (`search`, `edit`, plus `type` for properties) and, except for properties, the `editing` item when `?edit=ID` is set. The property form instead loads its data from `cms/properties/{id}/data` (`property-data`).
 - `ChatbotController` — `/chatbot` POST endpoint; proxies to Groq's OpenAI-compatible chat completions API (`llama-3.3-70b-versatile`), keyed via `GROQ_API_KEY` (`config('services.groq.key')`).
 - `CareerController` — the Career feature end to end: public `/career` page + application POST (registered before `PageController`'s `{project:slug}` catch-all so it isn't swallowed), and the CMS Career pages (`cms/career/*`). Kept separate from `CMSController`/`PageController`.
-- `Settings/*Controller` — profile, password, two-factor auth (Fortify-backed).
+- `Settings/*Controller` — profile and password (Fortify handles auth; two-factor auth was removed).
 
 ### Shared Inertia props
 `app/Http/Middleware/HandleInertiaRequests.php` shares lazily-evaluated props on every request: `auth.user`, `isPopupEnabled`/`popupImgUrl` (from `Popup`), `navHotels` (projects with `project_type_id = 4`, i.e. hotels — hard-coded, feeds the navbar), `siteSettings`, and `flash.success`/`flash.error`. Check here before adding a per-page query for global data.

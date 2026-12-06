@@ -55,7 +55,7 @@ class CMSController extends Controller
             'size' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'name' => ['nullable', 'string', FieldLimits::max('property.name')],
             'address' => ['nullable', 'string', FieldLimits::max('property.address')],
-            'apartment_size' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'apartment_size' => ['nullable', 'string', FieldLimits::max('property.apartment_size')],
             'garage_size' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'bedroom' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'bathroom' => ['nullable', 'string', FieldLimits::max('property.detail')],

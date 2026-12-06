@@ -20,7 +20,8 @@ class FieldLimits
         'property.google_map_url' => 1080, // projects.google_map_url is varchar(1080)
         'property.description' => 500,
         'property.surroundings' => 500,
-        'property.detail' => 100, // project size, apartment size, bedroom, bathroom, balcony, kitchen, living/dining, parking, garage no./size
+        'property.apartment_size' => 300, // details.apartment_size is varchar(300)
+        'property.detail' => 100, // project size, bedroom, bathroom, balcony, kitchen, living/dining, parking, garage no./size
 
         // Media coverage
         'media.title' => 150,

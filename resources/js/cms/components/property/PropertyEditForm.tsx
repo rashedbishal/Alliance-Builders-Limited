@@ -601,10 +601,10 @@ export default function PropertyEditForm({ projectId, types, locations, faciliti
                       </div>
                       <div className="form-row cols-3">
                           <div className="form-group">
-                              <FieldLabel value={(data as any).apartment_size} max={limits['property.detail']}>Apartment Size</FieldLabel>
+                              <FieldLabel value={(data as any).apartment_size} max={limits['property.apartment_size']}>Apartment Size</FieldLabel>
                               <input
                                   type="text"
-                                  maxLength={limits['property.detail']}
+                                  maxLength={limits['property.apartment_size']}
                                   value={(data as any).apartment_size}
                                   onChange={(e) =>
                                       setData('apartment_size' as any, e.target.value)
