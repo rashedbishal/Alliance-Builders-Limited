@@ -11,7 +11,16 @@ export interface TitledItem {
 export interface CompanyStats {
     stats: StatItem[];
     group_stats: StatItem[];
+    /** Home "Find Your Perfect Property" strip. Absent on content saved before it was editable. */
+    search_stats?: StatItem[];
 }
+
+export const DEFAULT_SEARCH_STATS: StatItem[] = [
+    { value: '124+', label: 'Properties Listed' },
+    { value: '25+', label: 'Prime Locations' },
+    { value: '3500+', label: 'Happy Clients' },
+    { value: '17+', label: 'Years Experience' },
+];
 
 export interface AboutPageContent {
     hero_title: string;

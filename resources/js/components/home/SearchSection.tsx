@@ -5,6 +5,8 @@ import {Button} from "@/components/ui/button";
 import {Card, CardContent} from "@/components/ui/card";
 import CustomSelect from '@/components/ui/CustomSelect';
 import type {Location} from "@/types/Location";
+import type {CompanyStats} from "@/types/PageContent";
+import {DEFAULT_SEARCH_STATS} from "@/types/PageContent";
 import type {ProjectTypes} from "@/types/ProjectTypes";
 import type {Tag} from "@/types/Tag";
 
@@ -19,6 +21,8 @@ const SearchSection = () => {
 
     const {locations = []} = usePage<{locations: Location[]}>().props;
     const {projectTypes = []} = usePage<{projectTypes: ProjectTypes[]}>().props;
+    const {companyStats} = usePage<{companyStats?: CompanyStats}>().props;
+    const stats = companyStats?.search_stats ?? DEFAULT_SEARCH_STATS;
 
     const locationOptions = locations.map((location) => ({
         value: location.id.toString(),
@@ -114,22 +118,12 @@ const SearchSection = () => {
                 {/* Quick Stats */}
                 <ScrollAnimation delay={0.4}>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 max-w-4xl mx-auto">
-                        <div className="text-center">
-                            <div className="text-3xl font-bold text-white mb-2">124+</div>
-                            <div className="text-sm text-white">Properties Listed</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-3xl font-bold text-white mb-2">25+</div>
-                            <div className="text-sm text-white">Prime Locations</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-3xl font-bold text-white mb-2">3500+</div>
-                            <div className="text-sm text-white">Happy Clients</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-3xl font-bold text-white mb-2">17+</div>
-                            <div className="text-sm text-white">Years Experience</div>
-                        </div>
+                        {stats.map((stat, i) => (
+                            <div className="text-center" key={i}>
+                                <div className="text-3xl font-bold text-white mb-2">{stat.value}</div>
+                                <div className="text-sm text-white">{stat.label}</div>
+                            </div>
+                        ))}
                     </div>
                 </ScrollAnimation>
             </div>

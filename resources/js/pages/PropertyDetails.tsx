@@ -1224,6 +1224,7 @@ const PropertyDetail = () => {
                         </div>
 
                         {/* Map Container - Enhanced Visual Design */}
+                        {projectDetails.google_map_url && (
                         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                             <div className="group relative">
                                 <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-cyan-500/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
@@ -1241,6 +1242,7 @@ const PropertyDetail = () => {
                                 </div>
                             </div>
                         </div>
+                        )}
                     </section>
 
                     <SurroundingsSection

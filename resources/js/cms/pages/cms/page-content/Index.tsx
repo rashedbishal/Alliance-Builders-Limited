@@ -20,6 +20,7 @@ import type {
 import {
     DEFAULT_HOME_HERO_HEADLINE,
     DEFAULT_MD_MESSAGE,
+    DEFAULT_SEARCH_STATS,
 } from '@/types/PageContent';
 
 interface Props {
@@ -137,6 +138,7 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
     const limits = useFieldLimits();
     const { data, setData, post, processing, errors } = useForm<CompanyStats>({
         stats: initial.stats,
+        search_stats: initial.search_stats ?? DEFAULT_SEARCH_STATS,
         group_stats: initial.group_stats,
     });
     const err = errors as Record<string, string>;
@@ -150,8 +152,8 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
         });
     };
 
-    const renderList = (field: 'stats' | 'group_stats') =>
-        data[field].map((stat, i) => (
+    const renderList = (field: 'stats' | 'search_stats' | 'group_stats') =>
+        (data[field] ?? []).map((stat, i) => (
             <div className="form-row cols-2" key={i}>
                 <Field
                     label={`Stat ${i + 1}: Value`}
@@ -174,6 +176,9 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
         <form onSubmit={submit}>
             <SectionCard title="Company Stats (About page & Home About section)">
                 {renderList('stats')}
+            </SectionCard>
+            <SectionCard title="Find Your Perfect Property Stats (Home page)">
+                {renderList('search_stats')}
             </SectionCard>
             <SectionCard title="Sister Companies Stats (Home page)">
                 {renderList('group_stats')}
