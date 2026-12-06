@@ -43,13 +43,16 @@ class CMSController extends Controller
     /**
      * Shared validation rules for project/unit-detail fields, enforced
      * server-side since the CMS form's own constraints (number ranges,
-     * fixed direction dropdown, date ordering) can be bypassed client-side.
+     * fixed direction dropdown) can be bypassed client-side. Hotel & Resort
+     * projects take floors as free text and have rooms and a star rating.
      */
-    private function projectDetailValidationRules(): array
+    private function projectDetailValidationRules(bool $isHotel): array
     {
         return [
             'price' => 'nullable|integer|min:0',
-            'floors' => ['nullable', 'regex:/^G\+[0-9]{1,2}$/'],
+            'floors' => $isHotel
+                ? ['nullable', 'string', FieldLimits::max('property.detail')]
+                : ['nullable', 'regex:/^G\+[0-9]{1,2}$/'],
             // Free text (e.g. "5 Katha", "1,175-1,250 sq ft", "2-3", "Studio"), not just numbers;
             // the admin types the unit, so nothing assumes sq ft.
             'size' => ['nullable', 'string', FieldLimits::max('property.detail')],
@@ -65,8 +68,11 @@ class CMSController extends Controller
             'parking' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'garage_no' => ['nullable', 'string', FieldLimits::max('property.detail')],
             'apartment_direction' => 'nullable|in:North,North-East,East,South-East,South,South-West,West,North-West',
-            'construction_start_date' => 'nullable|date',
-            'handover_date' => 'nullable|date|after:construction_start_date',
+            'rooms' => ['nullable', 'string', FieldLimits::max('property.detail')],
+            'star_rating' => 'nullable|integer|between:1,5',
+            // Free text: the owner gives a year, a month or a full date ("2027", "Mar 2027", "06 Mar 2027").
+            'construction_start_date' => ['nullable', 'string', FieldLimits::max('property.date')],
+            'handover_date' => ['nullable', 'string', FieldLimits::max('property.date')],
             'description' => ['nullable', 'string', FieldLimits::max('property.description')],
             'surroundings' => ['nullable', 'string', FieldLimits::max('property.surroundings')],
             'google_map_url' => ['nullable', 'url', FieldLimits::max('property.google_map_url')],
@@ -105,13 +111,46 @@ class CMSController extends Controller
      */
     private function normalizeFreeTextDetails(Request $request): void
     {
-        foreach (['size', 'apartment_size', 'garage_size', 'bedroom', 'bathroom'] as $key) {
+        foreach (['size', 'apartment_size', 'garage_size', 'bedroom', 'bathroom', 'rooms', 'floors', 'construction_start_date', 'handover_date'] as $key) {
             $value = $request->input($key);
 
             if (is_int($value) || is_float($value)) {
                 $request->merge([$key => (string) $value]);
             }
         }
+    }
+
+    /** Whether the request's project type is Hotels & Resorts. */
+    private function isHotelRequest(Request $request): bool
+    {
+        $typeId = $request->input('project_type_id');
+
+        return is_numeric($typeId) && (bool) ProjectType::find($typeId)?->isHotel();
+    }
+
+    /**
+     * The details row values for a save. Fields the project's type does not use
+     * are cleared: apartment unit details for a hotel, rooms and star rating otherwise.
+     */
+    private function projectDetailAttributes(Request $request, bool $isHotel): array
+    {
+        $apartmentOnly = ['apartment_size', 'bedroom', 'bathroom', 'balcony', 'kitchen', 'living_dining'];
+        $hotelOnly = ['rooms', 'star_rating'];
+        $shared = ['parking', 'garage_no', 'garage_size', 'apartment_direction', 'youtube_video_id'];
+
+        $attributes = [];
+        foreach ([...$apartmentOnly, ...$hotelOnly, ...$shared] as $key) {
+            $attributes[$key] = $request->input($key);
+        }
+
+        foreach ($isHotel ? $apartmentOnly : $hotelOnly as $key) {
+            $attributes[$key] = null;
+        }
+
+        // An empty select arrives as '' (or null); store "no rating" as null.
+        $attributes['star_rating'] = filled($attributes['star_rating']) ? (int) $attributes['star_rating'] : null;
+
+        return $attributes;
     }
 
     private function extractYoutubeId(?string $value): ?string
@@ -244,7 +283,7 @@ class CMSController extends Controller
         $type = is_numeric($request->query('type')) ? (int) $request->query('type') : null;
 
         $projects = Project::query()
-            ->select('id', 'name', 'project_id', 'project_type_id', 'location_id', 'handover_date', 'isFeatured', 'created_at', 'updated_at')
+            ->select('id', 'name', 'project_id', 'project_type_id', 'location_id', 'isFeatured', 'created_at', 'updated_at')
             ->with(['projectType:id,name', 'location:id,name', 'image'])
             ->withCount('projectImages')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
@@ -400,15 +439,16 @@ class CMSController extends Controller
     {
         $this->normalizeMediaLinks($request);
         $this->normalizeFreeTextDetails($request);
+        $isHotel = $this->isHotelRequest($request);
 
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
             'project_images.*' => 'nullable|file|mimes:webp',
             'project_id' => ['nullable', 'string', FieldLimits::max('property.project_id')],
-        ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages());
+        ], $this->projectDetailValidationRules($isHotel)), $this->projectDetailValidationMessages());
 
         try {
-            DB::transaction(function () use ($request) {
+            DB::transaction(function () use ($request, $isHotel) {
                 $project = new Project;
                 $project->name = $request->input('name');
                 $project->address = $request->input('address');
@@ -428,17 +468,7 @@ class CMSController extends Controller
                 $project->save();
 
                 $details = new Details;
-                $details->apartment_size = $request->input('apartment_size');
-                $details->bedroom = $request->input('bedroom');
-                $details->bathroom = $request->input('bathroom');
-                $details->balcony = $request->input('balcony');
-                $details->kitchen = $request->input('kitchen');
-                $details->living_dining = $request->input('living_dining');
-                $details->parking = $request->input('parking');
-                $details->garage_no = $request->input('garage_no');
-                $details->garage_size = $request->input('garage_size');
-                $details->apartment_direction = $request->input('apartment_direction');
-                $details->youtube_video_id = $request->input('youtube_video_id');
+                $details->forceFill($this->projectDetailAttributes($request, $isHotel));
                 $project->details()->save($details);
 
                 if ($request->has('facilities')) {
@@ -494,6 +524,7 @@ class CMSController extends Controller
     {
         $this->normalizeMediaLinks($request);
         $this->normalizeFreeTextDetails($request);
+        $isHotel = $this->isHotelRequest($request);
 
         $request->validate(array_merge([
             'thumbnail' => 'nullable|file|mimes:webp',
@@ -503,7 +534,7 @@ class CMSController extends Controller
                 'required', 'string', FieldLimits::max('property.project_id'),
                 Rule::unique('projects', 'project_id')->ignore($request->input('project_id_db')),
             ],
-        ], $this->projectDetailValidationRules()), $this->projectDetailValidationMessages() + [
+        ], $this->projectDetailValidationRules($isHotel)), $this->projectDetailValidationMessages() + [
             'project_id.unique' => 'Another project already uses this Project ID.',
         ]);
 
@@ -512,7 +543,7 @@ class CMSController extends Controller
         $galleryMove = null;
 
         try {
-            DB::transaction(function () use ($request, &$galleryMove) {
+            DB::transaction(function () use ($request, $isHotel, &$galleryMove) {
                 $project = Project::findOrFail($request->input('project_id_db'));
                 $oldCode = $project->project_id;
                 // Looked up directly so the projectType relation is not cached with the old type.
@@ -549,17 +580,7 @@ class CMSController extends Controller
                     ];
                 }
 
-                $project->details->apartment_size = $request->input('apartment_size');
-                $project->details->bedroom = $request->input('bedroom');
-                $project->details->bathroom = $request->input('bathroom');
-                $project->details->balcony = $request->input('balcony');
-                $project->details->kitchen = $request->input('kitchen');
-                $project->details->living_dining = $request->input('living_dining');
-                $project->details->parking = $request->input('parking');
-                $project->details->garage_no = $request->input('garage_no');
-                $project->details->garage_size = $request->input('garage_size');
-                $project->details->apartment_direction = $request->input('apartment_direction');
-                $project->details->youtube_video_id = $request->input('youtube_video_id');
+                $project->details->forceFill($this->projectDetailAttributes($request, $isHotel));
                 $project->details->save();
 
                 if ($request->has('facilities')) {

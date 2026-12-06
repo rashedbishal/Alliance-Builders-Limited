@@ -45,11 +45,6 @@ class Project extends Model
         'project_id',
     ];
 
-    protected $casts = [
-        'construction_start_date' => 'date:Y-m-d',
-        'handover_date' => 'date:Y-m-d',
-    ];
-
     public function getRouteKeyName()
     {
         return 'slug';

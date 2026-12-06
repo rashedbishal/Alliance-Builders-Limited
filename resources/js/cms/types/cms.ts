@@ -115,6 +115,8 @@ export interface ProjectDetails {
   garage_no?: string;
   garage_size?: string;
   apartment_direction?: string;
+  rooms?: string;
+  star_rating?: number | null;
   youtube_video_id?: string;
 }
 

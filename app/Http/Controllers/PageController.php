@@ -136,7 +136,8 @@ class PageController extends Controller
 
     public function propertyDetails(Project $project)
     {
-        $projectDetails = Project::with('tags', 'details', 'projectImages', 'facilities', 'location')->where('id', $project->id)->first();
+        // projectType decides the "Ready to Move" badge (Handover projects).
+        $projectDetails = Project::with('tags', 'details', 'projectImages', 'facilities', 'location', 'projectType:id,name')->where('id', $project->id)->first();
 
         return Inertia::render('PropertyDetails', [
             'projectDetails' => $projectDetails,

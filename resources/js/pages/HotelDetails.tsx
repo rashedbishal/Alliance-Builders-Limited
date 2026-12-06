@@ -2,13 +2,14 @@ import { Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
     ArrowLeft,
-    Bath,
-    Bed,
+    BedDouble,
     Car,
+    Compass,
     MapPin,
+    Ruler,
     Sparkles,
+    Star,
     Wifi,
-    Wind,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -111,13 +112,11 @@ const HotelDetails = () => {
         );
     }
 
-    const formatDate = (dateString: string | null) => {
-        if (!dateString) return 'TBA';
-        return new Date(dateString).toLocaleDateString('en-GB', {
-            month: 'short',
-            year: 'numeric',
-        });
-    };
+    // Dates are free text from the CMS ("2027", "Mar 2027", "06 Mar 2027"), shown as typed.
+    const formatDate = (value: string | null) => value?.trim() || 'TBA';
+
+    const starRating = projectDetails.details?.star_rating ?? null;
+    const starLabel = starRating ? `${starRating}-Star Hotel` : null;
 
     const images =
         projectDetails.project_images?.map((img) => `/${img.image}`) || [];
@@ -177,16 +176,16 @@ const HotelDetails = () => {
             ? Sparkles : Wifi,
     })) || [];
 
-// Unit specs from details
-    const unitSpecs = [];
-    if (projectDetails.details?.bedroom)
-        unitSpecs.push({ name: 'Bedrooms', icon: Bed, value: projectDetails.details.bedroom });
-    if (projectDetails.details?.bathroom)
-        unitSpecs.push({ name: 'Bathrooms', icon: Bath, value: projectDetails.details.bathroom });
-    if (projectDetails.details?.balcony)
-        unitSpecs.push({ name: 'Balcony', icon: Wind, value: projectDetails.details.balcony });
-    if (projectDetails.details?.parking)
-        unitSpecs.push({ name: 'Parking', icon: Car, value: projectDetails.details.parking });
+    // Hotel specs from details (hotels have rooms and a star rating, not apartment units)
+    const details = projectDetails.details;
+    const hotelSpecs = [
+        { name: 'Rooms', icon: BedDouble, value: details?.rooms },
+        { name: 'Star Rating', icon: Star, value: starLabel },
+        { name: 'Direction', icon: Compass, value: details?.apartment_direction },
+        { name: 'Parking', icon: Car, value: details?.parking },
+        { name: 'Garage No.', icon: Car, value: details?.garage_no },
+        { name: 'Garage Size', icon: Ruler, value: details?.garage_size },
+    ].filter((spec) => spec.value);
 
     const primaryImage =
         images[activeImage] || projectDetails.project_images?.[0]?.image || '';
@@ -243,6 +242,17 @@ const HotelDetails = () => {
                                 <Badge className="bg-primary text-white">
                                     Jana Series
                                 </Badge>
+                                {starRating && (
+                                    <Badge
+                                        className="gap-1 bg-amber-400/90 text-slate-950"
+                                        aria-label={starLabel ?? undefined}
+                                    >
+                                        {Array.from({ length: starRating }, (_, i) => (
+                                            <Star key={i} className="h-3 w-3 fill-current" aria-hidden="true" />
+                                        ))}
+                                        <span className="ml-1">{starRating}-Star</span>
+                                    </Badge>
+                                )}
                             </div>
                             <h1 className="text-blue-shadow mb-4 font-serif text-6xl font-light tracking-tighter md:text-8xl">
                                 {projectDetails.name}
@@ -385,6 +395,14 @@ const HotelDetails = () => {
                                                 </div>
                                                 <div>
                                                     <p className="text-slate-400">
+                                                        Star Rating
+                                                    </p>
+                                                    <p>
+                                                        {starLabel ?? 'N/A'}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-slate-400">
                                                         Floors
                                                     </p>
                                                     <p>
@@ -394,7 +412,16 @@ const HotelDetails = () => {
                                                 </div>
                                                 <div>
                                                     <p className="text-slate-400">
-                                                        Size
+                                                        Rooms
+                                                    </p>
+                                                    <p>
+                                                        {details?.rooms ??
+                                                            'N/A'}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-slate-400">
+                                                        Area
                                                     </p>
                                                     <p>
                                                         {projectDetails.size ??
@@ -458,14 +485,14 @@ const HotelDetails = () => {
                                                     </CardContent>
                                                 </Card>
 
-                                                {/* Unit Specs Card */}
+                                                {/* Hotel Specs Card */}
                                                 <Card className="border-cyan-200/15 bg-gradient-to-br from-slate-950/50 via-slate-950/60 to-cyan-950/30 backdrop-blur-xl">
                                                     <CardContent className="p-8">
                                                         <h2 className="mb-6 text-2xl font-semibold">
-                                                            Unit Specifications
+                                                            Hotel Specifications
                                                         </h2>
                                                         <div className="divide-y divide-white/10">
-                                                            {unitSpecs.map(
+                                                            {hotelSpecs.map(
                                                                 (
                                                                     spec,
                                                                     index,
@@ -515,7 +542,7 @@ const HotelDetails = () => {
                     <HotelStats
                         details={projectDetails.details}
                         floors={projectDetails.floors}
-                        size={projectDetails.size}
+                        area={projectDetails.size}
                     />
 
                     <section className="container mx-auto px-4 py-12">

@@ -6,6 +6,7 @@ import { IMAGE_SPECS, ImageSizeWarning, useImageSizeCheck } from '@/cms/componen
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { ProjectType, Location, Facility, Tag } from '@/cms/types/cms';
 import { useFieldLimits } from '@/hooks/useFieldLimits';
+import { isHotelType, STAR_RATINGS } from '@/lib/projectType';
 
 const isWebp = (file: File) =>
     file.type === 'image/webp' ||
@@ -37,13 +38,15 @@ const APARTMENT_DIRECTIONS = [
 ];
 // Size, apartment size, garage size, bedroom and bathroom are free text (length limit: FieldLimits 'property.detail').
 
-const nextDay = (dateStr: string) => {
-    if (!dateStr) return undefined;
-    const d = new Date(dateStr);
-    if (Number.isNaN(d.getTime())) return undefined;
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
+// Floors are "G+12" for apartment projects (the form holds just "12") and free text for hotels.
+// Switching to a hotel keeps the number as typed; switching back keeps it only if it is still a 0-99 number.
+const convertFloors = (floors: string, toHotel: boolean) => {
+    if (toHotel) return floors;
+    const n = floors.trim().replace(/^G\+/i, '');
+    return /^\d{1,2}$/.test(n) ? n : '';
 };
+
+const DATE_PLACEHOLDER = 'e.g. 2027, Mar 2027 or 06 Mar 2027';
 
 const FieldError = ({ message }: { message?: string }) => {
     if (!message) return null;
@@ -95,6 +98,8 @@ export default function PropertyAdd({
         garage_no: '',
         garage_size: '',
         apartment_direction: '',
+        rooms: '',
+        star_rating: '',
         youtube_video_id: '',
         facilities: [] as number[],
         tags: [] as number[],
@@ -108,6 +113,18 @@ export default function PropertyAdd({
     );
     const thumbRef = useRef<HTMLInputElement>(null);
     const imagesRef = useRef<HTMLInputElement>(null);
+
+    const typeName = (id: string) => types.find((t) => String(t.id) === id)?.name;
+    const isHotel = isHotelType(typeName(data.project_type_id));
+
+    const changeType = (id: string) => {
+        const toHotel = isHotelType(typeName(id));
+        setData((prev) => ({
+            ...prev,
+            project_type_id: id,
+            floors: toHotel === isHotel ? prev.floors : convertFloors(prev.floors, toHotel),
+        }));
+    };
 
     const toggleFacility = (id: number) => {
         setData(
@@ -216,7 +233,7 @@ export default function PropertyAdd({
 
         transform((data) => ({
             ...data,
-            floors: data.floors ? `G+${data.floors}` : '',
+            floors: isHotel ? data.floors.trim() : data.floors ? `G+${data.floors}` : '',
         }));
 
         post(route('save-property'), {
@@ -319,9 +336,7 @@ export default function PropertyAdd({
                             </label>
                             <select
                                 value={data.project_type_id}
-                                onChange={(e) =>
-                                    setData('project_type_id', e.target.value)
-                                }
+                                onChange={(e) => changeType(e.target.value)}
                                 className="h-10"
                             >
                                 <option value="" disabled>
@@ -408,7 +423,7 @@ export default function PropertyAdd({
                             <FieldError message={errors.price} />
                         </div>
                         <div className="form-group">
-                            <FieldLabel value={data.size} max={limits['property.detail']}>Size</FieldLabel>
+                            <FieldLabel value={data.size} max={limits['property.detail']}>{isHotel ? 'Area' : 'Size'}</FieldLabel>
                             <input
                                 type="text"
                                 maxLength={limits['property.detail']}
@@ -420,6 +435,19 @@ export default function PropertyAdd({
                             />
                             <FieldError message={errors.size} />
                         </div>
+                        {isHotel ? (
+                        <div className="form-group">
+                            <FieldLabel value={data.floors} max={limits['property.detail']}>Floors</FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={limits['property.detail']}
+                                value={data.floors}
+                                onChange={(e) => setData('floors', e.target.value)}
+                                placeholder="e.g. 12 floors + 2 basements"
+                            />
+                            <FieldError message={errors.floors} />
+                        </div>
+                        ) : (
                         <div className="form-group">
                             <label>Floors</label>
                             <div style={{ position: 'relative' }}>
@@ -455,6 +483,7 @@ export default function PropertyAdd({
                             </div>
                             <FieldError message={errors.floors} />
                         </div>
+                        )}
                         <div className="form-group">
                             <label>Featured</label>
                             <label
@@ -475,9 +504,11 @@ export default function PropertyAdd({
 
                     <div className="form-row cols-2">
                         <div className="form-group">
-                            <label>Construction Start Date</label>
+                            <FieldLabel value={data.construction_start_date} max={limits['property.date']}>Construction Start Date</FieldLabel>
                             <input
-                                type="date"
+                                type="text"
+                                maxLength={limits['property.date']}
+                                placeholder={DATE_PLACEHOLDER}
                                 value={data.construction_start_date}
                                 onChange={(e) =>
                                     setData(
@@ -489,11 +520,12 @@ export default function PropertyAdd({
                             <FieldError message={errors.construction_start_date} />
                         </div>
                         <div className="form-group">
-                            <label>Handover Date</label>
+                            <FieldLabel value={data.handover_date} max={limits['property.date']}>Handover Date</FieldLabel>
                             <input
-                                type="date"
+                                type="text"
+                                maxLength={limits['property.date']}
+                                placeholder={DATE_PLACEHOLDER}
                                 value={data.handover_date}
-                                min={nextDay(data.construction_start_date)}
                                 onChange={(e) =>
                                     setData('handover_date', e.target.value)
                                 }
@@ -555,9 +587,40 @@ export default function PropertyAdd({
                             <rect x="3" y="3" width="18" height="18" rx="2" />
                             <path d="M9 9h6M9 12h6M9 15h4" />
                         </svg>
-                        Apartment Details
+                        {isHotel ? 'Hotel Details' : 'Apartment Details'}
                     </div>
 
+                    {isHotel ? (
+                    <div className="form-row cols-2">
+                        <div className="form-group">
+                            <FieldLabel value={data.rooms} max={limits['property.detail']}>Rooms</FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={limits['property.detail']}
+                                value={data.rooms}
+                                onChange={(e) => setData('rooms', e.target.value)}
+                                placeholder="e.g. 264"
+                            />
+                            <FieldError message={errors.rooms} />
+                        </div>
+                        <div className="form-group">
+                            <label>Star Rating</label>
+                            <select
+                                value={data.star_rating}
+                                onChange={(e) => setData('star_rating', e.target.value)}
+                                className="h-10"
+                            >
+                                <option value="">Select rating</option>
+                                {STAR_RATINGS.map((n) => (
+                                    <option key={n} value={n}>
+                                        {n} Star
+                                    </option>
+                                ))}
+                            </select>
+                            <FieldError message={errors.star_rating} />
+                        </div>
+                    </div>
+                    ) : (
                     <div className="form-row cols-3">
                         <div className="form-group">
                             <FieldLabel value={data.apartment_size} max={limits['property.detail']}>Apartment Size</FieldLabel>
@@ -613,6 +676,7 @@ export default function PropertyAdd({
                             </div>
                         ))}
                     </div>
+                    )}
 
                     <div className="form-row cols-4">
                         {[
@@ -646,7 +710,7 @@ export default function PropertyAdd({
                             <FieldError message={errors.garage_size} />
                         </div>
                         <div className="form-group">
-                            <label>Apt Direction</label>
+                            <label>{isHotel ? 'Direction' : 'Apt Direction'}</label>
                             <select
                                 value={data.apartment_direction}
                                 onChange={(e) =>

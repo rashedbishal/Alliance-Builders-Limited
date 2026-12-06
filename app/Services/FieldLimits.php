@@ -21,7 +21,8 @@ class FieldLimits
         'property.description' => 500,
         'property.surroundings' => 500,
         'property.apartment_size' => 300, // details.apartment_size is varchar(300)
-        'property.detail' => 100, // project size, bedroom, bathroom, balcony, kitchen, living/dining, parking, garage no./size
+        'property.detail' => 100, // project size/area, hotel floors and rooms, bedroom, bathroom, balcony, kitchen, living/dining, parking, garage no./size
+        'property.date' => 50, // construction start / handover date, free text ("2027", "Mar 2027", "Late 2027"); varchar(100)
 
         // Media coverage
         'media.title' => 150,

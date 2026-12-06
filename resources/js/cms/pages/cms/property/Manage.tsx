@@ -14,12 +14,12 @@ import {
 import PropertyEditForm from '@/cms/components/property/PropertyEditForm';
 import CMSLayout from '@/cms/layouts/CMSLayout';
 import type { Facility, Location, ProjectType, Tag } from '@/cms/types/cms';
+import { isHandoverType } from '@/lib/projectType';
 
 interface ProjectRow {
     id: number;
     name: string;
     project_id: string;
-    handover_date: string | null;
     isFeatured: boolean | number;
     updated_at: string | null;
     project_type?: { id: number; name: string } | null;
@@ -37,9 +37,8 @@ interface Props {
     tags: Tag[];
 }
 
-// Same rule as the public property page's status badge.
-const isReady = (handoverDate: string | null) =>
-    !!handoverDate && new Date(handoverDate) <= new Date();
+// Same rule as the public property page's status badge: Handover projects are ready.
+const isReady = (p: ProjectRow) => isHandoverType(p.project_type?.name);
 
 const formatDate = (value: string | null) =>
     value
@@ -100,7 +99,7 @@ export default function PropertyManage({
         {
             label: 'Status',
             render: (p) =>
-                isReady(p.handover_date) ? (
+                isReady(p) ? (
                     <span
                         className="badge"
                         style={{

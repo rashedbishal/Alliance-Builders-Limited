@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion';
 
-const HotelStats = ({ details, floors, size }: any) => {
+const HotelStats = ({ details, floors, area }: any) => {
     const stats = [
         { label: 'Floors', value: floors },
-        { label: 'Bedrooms', value: details?.bedroom },
-        { label: 'Bathrooms', value: details?.bathroom },
+        { label: 'Rooms', value: details?.rooms },
+        { label: 'Star Rating', value: details?.star_rating ? `${details.star_rating}★` : null },
         { label: 'Parking', value: details?.parking },
-        { label: 'Property Size', value: size },
+        { label: 'Area', value: area },
     ];
 
     return (

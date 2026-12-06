@@ -18,6 +18,9 @@ interface Details {
     garage_no: string | null;
     garage_size: string | null;
     apartment_direction: string | null;
+    // Hotels & Resorts only.
+    rooms?: string | null;
+    star_rating?: number | null;
     youtube_video_id: string | null;
 }
 
@@ -43,11 +46,13 @@ export interface Project
     description: string | null;
     surroundings: string | null;
     price: number | null;
+    // Free text, shown as typed ("2027", "Mar 2027", "06 Mar 2027").
     construction_start_date: string | null;
     handover_date: string | null;
     isFeatured: boolean;
     project_id: string;
     location: Location;
+    project_type?: { id: number; name: string } | null;
     // Backend returns `tags` (not `tag`) via `with('tags')`.
     tags?: Tag[] | null;
     // Kept for backward compatibility with older pages (if any).

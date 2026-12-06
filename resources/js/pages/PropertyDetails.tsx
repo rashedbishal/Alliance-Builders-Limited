@@ -61,6 +61,7 @@ import ScrollAnimation from '@/components/ScrollAnimation';
 import { Badge } from '@/components/ui/badge';
 import { useFavorites } from '@/hooks/useFavorites';
 import AppLayout from '@/layouts/AppLayout';
+import { isHandoverType } from '@/lib/projectType';
 import type { Project } from '@/types/Project';
 
 import 'swiper/css';
@@ -127,13 +128,11 @@ const PropertyDetail = () => {
 
     if (!projectDetails) return null;
 
-    const formatDate = (dateString: string | null) => {
-        if (!dateString) return 'TBA';
-        return new Date(dateString).toLocaleDateString('en-GB', {
-            month: 'short',
-            year: 'numeric',
-        });
-    };
+    // Dates are free text from the CMS ("2027", "Mar 2027", "06 Mar 2027"), shown as typed.
+    const formatDate = (value: string | null) => value?.trim() || 'TBA';
+
+    // Handover projects are complete; every other status is still being built.
+    const isReady = isHandoverType(projectDetails.project_type?.name);
 
     // First matching keyword wins, so more specific names come first.
     // Facilities added later in the CMS fall back to a checkmark.
@@ -456,10 +455,7 @@ const PropertyDetail = () => {
 
                                     <div className="absolute inset-x-0 bottom-0 z-10 hidden flex-col gap-3 px-6 pt-20 pb-6 md:px-10 md:pb-8 lg:flex">
                                         <Badge className="w-fit bg-gradient-to-r from-cyan-300 to-sky-400 px-4 py-1.5 text-sm font-semibold text-slate-950">
-                                            {projectDetails.handover_date &&
-                                            new Date(
-                                                projectDetails.handover_date,
-                                            ) <= new Date()
+                                            {isReady
                                                 ? 'Ready to Move'
                                                 : 'Under Construction'}
                                         </Badge>
@@ -511,9 +507,6 @@ const PropertyDetail = () => {
                                                 },
                                             },
                                         };
-                                        const isReady =
-                                            !!projectDetails.handover_date &&
-                                            new Date(projectDetails.handover_date) <= new Date();
                                         const facts = [
                                             {
                                                 icon: Bed,
@@ -527,9 +520,7 @@ const PropertyDetail = () => {
                                             },
                                             {
                                                 icon: Calendar,
-                                                value: projectDetails.handover_date
-                                                    ? formatDate(projectDetails.handover_date)
-                                                    : null,
+                                                value: projectDetails.handover_date?.trim() || null,
                                                 label: 'Handover',
                                             },
                                         ].filter((f) => f.value && f.value !== '0');

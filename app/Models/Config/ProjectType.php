@@ -19,6 +19,16 @@ class ProjectType extends Model
     }
 
     /**
+     * Whether this is the "Hotels & Resorts" type, whose CMS form and public
+     * page use hotel fields (rooms, star rating) instead of apartment details.
+     * Matched by name for the same reason as storageFolder().
+     */
+    public function isHotel(): bool
+    {
+        return str_contains(strtolower($this->name ?? ''), 'hotel');
+    }
+
+    /**
      * The 'properties/...' storage subfolder for this type's thumbnail/gallery
      * images. Matched by name rather than a hardcoded id, since the id is just
      * whatever order rows happened to be inserted in and isn't guaranteed to
