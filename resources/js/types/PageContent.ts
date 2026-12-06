@@ -10,7 +10,6 @@ export interface TitledItem {
 
 export interface CompanyStats {
     stats: StatItem[];
-    group_stats: StatItem[];
     /** Home "Find Your Perfect Property" strip. Absent on content saved before it was editable. */
     search_stats?: StatItem[];
 }

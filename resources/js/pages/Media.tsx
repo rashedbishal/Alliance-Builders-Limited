@@ -1,5 +1,4 @@
 import { usePage } from "@inertiajs/react";
-import type { Image } from "@types/Image";
 import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionTemplate } from 'framer-motion';
 import { Calendar, Newspaper, ArrowRight, ArrowUpRight, ExternalLink, Sparkles, Play, Quote } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
@@ -12,6 +11,7 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout';
+import type { Image } from "@/types/Image";
 
 interface Media {
     media_title: string;

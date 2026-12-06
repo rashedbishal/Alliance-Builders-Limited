@@ -1152,9 +1152,6 @@ class CMSController extends Controller
                 'search_stats' => ['required', 'array', 'size:4'],
                 'search_stats.*.value' => ['required', 'string', FieldLimits::max('page.stat_value')],
                 'search_stats.*.label' => ['required', 'string', FieldLimits::max('page.stat_label')],
-                'group_stats' => ['required', 'array', 'size:4'],
-                'group_stats.*.value' => ['required', 'string', FieldLimits::max('page.stat_value')],
-                'group_stats.*.label' => ['required', 'string', FieldLimits::max('page.stat_label')],
             ],
             'about_page' => [
                 'hero_title' => $text,

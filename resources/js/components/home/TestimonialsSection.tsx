@@ -1,22 +1,19 @@
 import TestimonialBackground from '@images/home/testimonials-background.webp';
+import { Link, usePage } from '@inertiajs/react';
 import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 import React, { useState, useEffect } from 'react';
-import { Link, usePage } from '@inertiajs/react';
-import { contact } from '@/routes';
-import type { CompanyStats } from '@/types/PageContent';
-import type { Testimonial } from '@/types/Testimonial';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { contact } from '@/routes';
+import type { Testimonial } from '@/types/Testimonial';
 import ScrollAnimation from '../ScrollAnimation';
 
 const TestimonialsSection = () => {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
-  const { testimonials: cmsTestimonials, companyStats } = usePage<{
+  const { testimonials: cmsTestimonials } = usePage<{
     testimonials?: Testimonial[];
-    companyStats?: CompanyStats;
   }>().props;
-  const stats = companyStats?.stats ?? [];
 
   const testimonials = (cmsTestimonials ?? []).map((t) => ({
     id: t.id,
@@ -155,18 +152,6 @@ const TestimonialsSection = () => {
           >
             <ChevronRight className="h-6 w-6" />
           </Button>
-        </div>
-        </ScrollAnimation>
-
-        {/* Client Logos/Stats */}
-        <ScrollAnimation delay={0.4}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-4xl font-bold text-accent mb-2">{stat.value}</div>
-              <div className="text-black/80">{stat.label}</div>
-            </div>
-          ))}
         </div>
         </ScrollAnimation>
 

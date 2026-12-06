@@ -188,7 +188,7 @@ const Footer = () => {
                 <Link href="/refund-policy" className="text-white hover:text-accent-light ml-1">Refund Policy</Link>
               </p>
               <p className="text-sm text-white/70 mt-1 drop-shadow-sm">
-                A proud member of REHAB | ISO 9001 : 2015 QMS Certified
+                A proud member of REHAB | ISO 9001 : 2015 QMS Certified | RAJUK Enlisted | CoxDA Enlisted
               </p>
               {tradeLicenseNumber && (
                 <p className="text-sm text-white/70 mt-1 drop-shadow-sm">

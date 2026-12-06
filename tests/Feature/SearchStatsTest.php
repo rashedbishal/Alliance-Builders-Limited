@@ -22,7 +22,6 @@ class SearchStatsTest extends TestCase
             ->post(route('page-content-update', ['key' => 'company_stats']), [
                 'stats' => $this->stats('a'),
                 'search_stats' => $this->stats('s'),
-                'group_stats' => $this->stats('g'),
             ])->assertSessionHasNoErrors();
 
         $this->assertSame('s1+', PageContent::get('company_stats')['search_stats'][0]['value']);
@@ -36,7 +35,6 @@ class SearchStatsTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->post(route('page-content-update', ['key' => 'company_stats']), [
                 'stats' => $this->stats('a'),
-                'group_stats' => $this->stats('g'),
             ])->assertSessionHasErrors('search_stats');
     }
 }

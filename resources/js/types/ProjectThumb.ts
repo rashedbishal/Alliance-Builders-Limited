@@ -1,4 +1,3 @@
-import type { Location } from './Location';
 import type { ProjectTypes } from "./ProjectTypes";
 
 interface Tag {

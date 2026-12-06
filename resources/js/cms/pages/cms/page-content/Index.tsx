@@ -139,7 +139,6 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
     const { data, setData, post, processing, errors } = useForm<CompanyStats>({
         stats: initial.stats,
         search_stats: initial.search_stats ?? DEFAULT_SEARCH_STATS,
-        group_stats: initial.group_stats,
     });
     const err = errors as Record<string, string>;
     const update = (path: Path, value: string) =>
@@ -152,7 +151,7 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
         });
     };
 
-    const renderList = (field: 'stats' | 'search_stats' | 'group_stats') =>
+    const renderList = (field: 'stats' | 'search_stats') =>
         (data[field] ?? []).map((stat, i) => (
             <div className="form-row cols-2" key={i}>
                 <Field
@@ -179,9 +178,6 @@ function StatsForm({ initial }: { initial: CompanyStats }) {
             </SectionCard>
             <SectionCard title="Find Your Perfect Property Stats (Home page)">
                 {renderList('search_stats')}
-            </SectionCard>
-            <SectionCard title="Sister Companies Stats (Home page)">
-                {renderList('group_stats')}
             </SectionCard>
             <SaveButton processing={processing} />
         </form>

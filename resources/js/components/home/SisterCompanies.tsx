@@ -1,7 +1,5 @@
-import { usePage } from '@inertiajs/react';
+import { ArrowUpRight } from 'lucide-react';
 import React from 'react';
-import { ArrowUpRight, HardHat, Layers, Award, Users } from 'lucide-react';
-import ScrollAnimation from '../ScrollAnimation';
 
 // Import logo images
 import beverage from "@/assets/images/logo/alliance-beverage-agro.svg";
@@ -10,7 +8,7 @@ import construction from "@/assets/images/logo/alliance-construction.svg";
 import success from "@/assets/images/logo/alliance-success-builders.svg";
 import jana from "@/assets/images/logo/jana.webp";
 import opticore from "@/assets/images/logo/opticore-solutions.svg";
-import type { CompanyStats } from '@/types/PageContent';
+import ScrollAnimation from '../ScrollAnimation';
 
 interface Company {
   id: number;
@@ -72,15 +70,6 @@ const SisterCompanies: React.FC = () => {
       website: 'https://opticoresolutionsltd.com/',
     },
   ];
-
-  const { companyStats } = usePage<{ companyStats?: CompanyStats }>().props;
-
-  // Icons stay tied to each slot; the values come from the CMS.
-  const statIcons = [Layers, Award, HardHat, Users];
-  const stats = (companyStats?.group_stats ?? []).map((stat, index) => ({
-    ...stat,
-    icon: statIcons[index] ?? Award,
-  }));
 
   return (
     <section className="relative bg-gradient-to-b from-slate-100 via-slate-50 to-white py-24 text-slate-900 overflow-hidden">
@@ -151,30 +140,6 @@ const SisterCompanies: React.FC = () => {
             </ScrollAnimation>
           ))}
         </div>
-
-        {/* Corporate Ecosystem Overview Bar */}
-        <ScrollAnimation once={true} yOffset={0}>
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-8 lg:p-12 shadow-lg">
-            <div className="grid grid-cols-2 gap-8 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
-              {stats.map((stat, idx) => (
-                <div
-                  key={stat.label}
-                  className={`text-center flex flex-col items-center justify-center ${
-                    idx > 0 ? 'pt-6 lg:pt-0' : ''
-                  }`}
-                >
-                  <stat.icon className="h-6 w-6 text-primary mb-3" />
-                  <div className="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mb-1">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs lg:text-sm font-semibold text-slate-500 uppercase tracking-wider">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollAnimation>
       </div>
     </section>
   );
