@@ -1,6 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import BlurText from '@/components/ui/shadcn-io/blur-text/index';
 import type {Carousel} from "@/types/Carousel";
@@ -19,7 +19,6 @@ interface ProjectItem {
 
 const HeroImageCollage = () => {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
-    const [isHovered, setIsHovered] = useState(false);
     const { carousels = [], projects = [], homeAbout } = usePage<{ carousels?: Carousel[]; projects?: ProjectItem[]; homeAbout?: Partial<HomeAboutContent> }>().props;
     const headline = homeAbout?.hero_headline?.trim() || DEFAULT_HOME_HERO_HEADLINE;
 
@@ -42,12 +41,11 @@ const HeroImageCollage = () => {
 
   return (
       <section
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
           className="@container relative flex h-screen min-h-screen w-full items-center justify-center overflow-hidden"
       >
-          {/* Overlay */}
-          {!isHovered && (
+          {/* Overlay: hidden while a strip is expanded. Tied to the strips, not to hovering the section,
+              which a phone does not report again after navigating back to this page. */}
+          {activeIndex === null && (
               <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -80,6 +78,8 @@ const HeroImageCollage = () => {
                       }`}
                       onMouseEnter={() => setActiveIndex(index)}
                       onMouseLeave={() => setActiveIndex(null)}
+                      // A tap can arrive without a mouseenter (see the overlay note above).
+                      onClick={() => setActiveIndex(index)}
                       style={{ transitionDuration: '1200ms' }}
                   >
                       {/* Gradient Overlay */}
