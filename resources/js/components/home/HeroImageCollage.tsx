@@ -36,11 +36,15 @@ const HeroImageCollage = () => {
 
     const dynamicCarousels = isMobile ? (carousels ?? []).slice(0, 3) : (carousels ?? []);
 
+    // Width of the expanded strip (flex 6 against 0.8 for each of the others). Content sized to it
+    // keeps its layout while a strip's width animates; the strip only reveals or clips it.
+    const expandedWidth = `calc(100cqw * 6 / ${6 + 0.8 * (dynamicCarousels.length - 1)})`;
+
   return (
       <section
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="relative flex h-screen min-h-screen w-full items-center justify-center overflow-hidden"
+          className="@container relative flex h-screen min-h-screen w-full items-center justify-center overflow-hidden"
       >
           {/* Overlay */}
           {!isHovered && (
@@ -110,6 +114,12 @@ const HeroImageCollage = () => {
                                   '--hero-zoom-from': REST_ZOOM_FROM,
                                   '--hero-zoom-duration': `${REST_ZOOM_SECONDS}s`,
                                   '--hero-zoom-delay': `${index * 0.25}s`,
+                                  // Phones: a fixed-size, centred image, so the filtered layer is not
+                                  // resized on every frame (that made the other strips blink).
+                                  ...(isMobile && {
+                                      width: expandedWidth,
+                                      marginLeft: `calc(50% - ${expandedWidth} / 2)`,
+                                  }),
                               } as React.CSSProperties
                           }
                       >
@@ -151,6 +161,7 @@ const HeroImageCollage = () => {
                                   : 'translate-y-full'
                           }`}
                           style={{
+                              width: expandedWidth,
                               transitionTimingFunction:
                                   'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
                               transitionDuration: '1200ms',
