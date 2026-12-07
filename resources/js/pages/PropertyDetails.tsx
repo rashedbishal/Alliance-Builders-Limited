@@ -59,9 +59,11 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import SavedAnimation from '@/components/SavedAnimation';
 import ScrollAnimation from '@/components/ScrollAnimation';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useFavorites } from '@/hooks/useFavorites';
 import AppLayout from '@/layouts/AppLayout';
-import { isHandoverType } from '@/lib/projectType';
+import { BUY_SHARE_URL } from '@/lib/buyShare';
+import { isHandoverType, isHotelType } from '@/lib/projectType';
 import type { Project } from '@/types/Project';
 
 import 'swiper/css';
@@ -133,6 +135,9 @@ const PropertyDetail = () => {
 
     // Handover projects are complete; every other status is still being built.
     const isReady = isHandoverType(projectDetails.project_type?.name);
+
+    // Only hotel projects sell shares.
+    const isHotel = isHotelType(projectDetails.project_type?.name);
 
     // First matching keyword wins, so more specific names come first.
     // Facilities added later in the CMS fall back to a checkmark.
@@ -472,6 +477,22 @@ const PropertyDetail = () => {
                                                 </span>
                                             </div>
                                         </div>
+
+                                        {isHotel && (
+                                            <Button
+                                                asChild
+                                                size="lg"
+                                                className="w-fit bg-cyan-500/90 hover:bg-cyan-500"
+                                            >
+                                                <a
+                                                    href={BUY_SHARE_URL}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    Buy Share Now
+                                                </a>
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
 
@@ -555,6 +576,24 @@ const PropertyDetail = () => {
                                                     </span>
                                                 </motion.div>
 
+                                                {isHotel && (
+                                                    <motion.div variants={item} className="mt-4">
+                                                        <Button
+                                                            asChild
+                                                            size="lg"
+                                                            className="w-full bg-cyan-500/90 hover:bg-cyan-500"
+                                                        >
+                                                            <a
+                                                                href={BUY_SHARE_URL}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                Buy Share Now
+                                                            </a>
+                                                        </Button>
+                                                    </motion.div>
+                                                )}
+
                                                 {facts.length > 0 && (
                                                     <motion.div
                                                         variants={item}
@@ -603,6 +642,21 @@ const PropertyDetail = () => {
                                         Project ID: {projectDetails.project_id}
                                     </span>
                                 </div>
+                                {isHotel && (
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        className="mt-6 w-full bg-cyan-500/90 hover:bg-cyan-500 sm:w-auto"
+                                    >
+                                        <a
+                                            href={BUY_SHARE_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            Buy Share Now
+                                        </a>
+                                    </Button>
+                                )}
                             </div>
                             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:rounded-3xl md:grid-cols-3 lg:col-span-7">
                                 {[

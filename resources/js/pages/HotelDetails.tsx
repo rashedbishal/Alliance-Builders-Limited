@@ -23,10 +23,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout';
+import { BUY_SHARE_URL } from '@/lib/buyShare';
 import type { Project } from '@/types/Project';
-
-// Share selection section of the Hotel Jana investment site.
-const BUY_SHARE_URL = 'https://invest.alliancebuildersltd.org/#invest';
 
 const OceanBackdrop = () => {
     const bubbles = [
