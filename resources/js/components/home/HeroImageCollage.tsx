@@ -35,6 +35,11 @@ const HeroImageCollage = () => {
         homeAbout?.hero_headline?.trim() || DEFAULT_HOME_HERO_HEADLINE;
 
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+    // Touch screens get no image zoom, tilt or colour filter: together they made the strips
+    // blink and flash squares on an Android phone (Redmi Note 12 5G, Chrome and Edge).
+    const [isTouch] = useState(
+        () => window.matchMedia('(pointer: coarse)').matches,
+    );
     const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>(
         {},
     );
@@ -131,18 +136,20 @@ const HeroImageCollage = () => {
                           compositor and stays smooth; starts once the image has loaded, hover never restarts it. */}
                             <div
                                 className={
-                                    loadedImages[index]
-                                        ? 'hero-zoom-layer is-zooming h-full w-full'
-                                        : 'hero-zoom-layer h-full w-full'
+                                    isTouch
+                                        ? 'h-full w-full'
+                                        : loadedImages[index]
+                                          ? 'hero-zoom-layer is-zooming h-full w-full'
+                                          : 'hero-zoom-layer h-full w-full'
                                 }
                                 style={
                                     {
                                         '--hero-zoom-from': REST_ZOOM_FROM,
                                         '--hero-zoom-duration': `${REST_ZOOM_SECONDS}s`,
                                         '--hero-zoom-delay': `${index * 0.25}s`,
-                                        // Phones: a fixed-size, centred image, so the filtered layer is not
-                                        // resized on every frame (that made the other strips blink).
-                                        ...(isMobile && {
+                                        // Touch screens: a fixed-size, centred image that the strip only
+                                        // clips, so it is not resized on every frame.
+                                        ...(isTouch && {
                                             width: expandedWidth,
                                             marginLeft: `calc(50% - ${expandedWidth} / 2)`,
                                         }),
@@ -161,17 +168,19 @@ const HeroImageCollage = () => {
                                     onLoad={() => markLoaded(index)}
                                     initial={false}
                                     animate={
-                                        activeIndex === index
-                                            ? {
-                                                  scale: 1.15,
-                                                  rotate: [0, 2.5, 0],
-                                                  filter: 'brightness(1.1) grayscale(0%)',
-                                              }
-                                            : {
-                                                  scale: 1,
-                                                  rotate: 0,
-                                                  filter: 'brightness(0.75) grayscale(0.3)',
-                                              }
+                                        isTouch
+                                            ? {}
+                                            : activeIndex === index
+                                              ? {
+                                                    scale: 1.15,
+                                                    rotate: [0, 2.5, 0],
+                                                    filter: 'brightness(1.1) grayscale(0%)',
+                                                }
+                                              : {
+                                                    scale: 1,
+                                                    rotate: 0,
+                                                    filter: 'brightness(0.75) grayscale(0.3)',
+                                                }
                                     }
                                     transition={{
                                         duration: 1.2,
