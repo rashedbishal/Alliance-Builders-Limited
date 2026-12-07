@@ -175,9 +175,15 @@ const PropertyDetail = () => {
         );
     };
 
-    const isPlainNumber = (v?: string | null) => !!v && /^\d[\d,.]*$/.test(v.trim());
+    const isPlainNumber = (v?: string | null) =>
+        !!v && /^\d[\d,.]*$/.test(v.trim());
 
-    const unitSpecs: { label: string; value?: string | null; icon: typeof Bed; full?: boolean }[] = [
+    const unitSpecs: {
+        label: string;
+        value?: string | null;
+        icon: typeof Bed;
+        full?: boolean;
+    }[] = [
         {
             label: 'Apartment Size',
             // Free text and possibly long: add the unit only to a bare number, and show it in full.
@@ -337,14 +343,31 @@ const PropertyDetail = () => {
                                                 duration: 0.7,
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
-                                            drag={images.length > 1 ? 'x' : false}
-                                            dragConstraints={{ left: 0, right: 0 }}
+                                            drag={
+                                                images.length > 1 ? 'x' : false
+                                            }
+                                            dragConstraints={{
+                                                left: 0,
+                                                right: 0,
+                                            }}
                                             dragElastic={0.25}
                                             onDragEnd={(_, info) => {
-                                                if (info.offset.x < -50 || info.velocity.x < -400) {
-                                                    showImage(activeImage + 1, 1);
-                                                } else if (info.offset.x > 50 || info.velocity.x > 400) {
-                                                    showImage(activeImage - 1, -1);
+                                                if (
+                                                    info.offset.x < -50 ||
+                                                    info.velocity.x < -400
+                                                ) {
+                                                    showImage(
+                                                        activeImage + 1,
+                                                        1,
+                                                    );
+                                                } else if (
+                                                    info.offset.x > 50 ||
+                                                    info.velocity.x > 400
+                                                ) {
+                                                    showImage(
+                                                        activeImage - 1,
+                                                        -1,
+                                                    );
                                                 }
                                             }}
                                             style={{ touchAction: 'pan-y' }}
@@ -354,15 +377,21 @@ const PropertyDetail = () => {
                                                 <>
                                                     {/* Desktop: blurred copy fills any bands left by a non-16:9 photo */}
                                                     <img
-                                                        src={images[activeImage]}
+                                                        src={
+                                                            images[activeImage]
+                                                        }
                                                         alt=""
                                                         aria-hidden
                                                         draggable={false}
                                                         className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl brightness-50 select-none lg:block"
                                                     />
                                                     <img
-                                                        src={images[activeImage]}
-                                                        alt={projectDetails.name}
+                                                        src={
+                                                            images[activeImage]
+                                                        }
+                                                        alt={
+                                                            projectDetails.name
+                                                        }
                                                         draggable={false}
                                                         className="relative h-full w-full object-cover object-center select-none lg:object-contain"
                                                     />
@@ -382,16 +411,33 @@ const PropertyDetail = () => {
                                                 >
                                                     <motion.span
                                                         key={activeImage}
-                                                        initial={{ y: 12, opacity: 0 }}
-                                                        animate={{ y: 0, opacity: 1 }}
-                                                        exit={{ y: -12, opacity: 0 }}
-                                                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                                        initial={{
+                                                            y: 12,
+                                                            opacity: 0,
+                                                        }}
+                                                        animate={{
+                                                            y: 0,
+                                                            opacity: 1,
+                                                        }}
+                                                        exit={{
+                                                            y: -12,
+                                                            opacity: 0,
+                                                        }}
+                                                        transition={{
+                                                            duration: 0.35,
+                                                            ease: [
+                                                                0.22, 1, 0.36,
+                                                                1,
+                                                            ],
+                                                        }}
                                                     >
                                                         {activeImage + 1}
                                                     </motion.span>
                                                 </AnimatePresence>
                                             </span>
-                                            <span className="text-white/60">/ {images.length}</span>
+                                            <span className="text-white/60">
+                                                / {images.length}
+                                            </span>
                                         </div>
                                     )}
 
@@ -523,27 +569,40 @@ const PropertyDetail = () => {
                                                 y: 0,
                                                 transition: {
                                                     duration: 0.55,
-                                                    ease: [0.22, 1, 0.36, 1] as const,
+                                                    ease: [
+                                                        0.22, 1, 0.36, 1,
+                                                    ] as const,
                                                 },
                                             },
                                         };
                                         const facts = [
                                             {
                                                 icon: Bed,
-                                                value: projectDetails.details?.bedroom,
+                                                value: projectDetails.details
+                                                    ?.bedroom,
                                                 label: 'Beds',
                                             },
                                             {
                                                 icon: Ruler,
-                                                value: projectDetails.details?.apartment_size,
-                                                label: isPlainNumber(projectDetails.details?.apartment_size) ? 'Sq Ft' : 'Size',
+                                                value: projectDetails.details
+                                                    ?.apartment_size,
+                                                label: isPlainNumber(
+                                                    projectDetails.details
+                                                        ?.apartment_size,
+                                                )
+                                                    ? 'Sq Ft'
+                                                    : 'Size',
                                             },
                                             {
                                                 icon: Calendar,
-                                                value: projectDetails.handover_date?.trim() || null,
+                                                value:
+                                                    projectDetails.handover_date?.trim() ||
+                                                    null,
                                                 label: 'Handover',
                                             },
-                                        ].filter((f) => f.value && f.value !== '0');
+                                        ].filter(
+                                            (f) => f.value && f.value !== '0',
+                                        );
 
                                         return (
                                             <>
@@ -553,7 +612,9 @@ const PropertyDetail = () => {
                                                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-slate-950/60" />
                                                             <span className="relative inline-flex h-2 w-2 rounded-full bg-slate-950" />
                                                         </span>
-                                                        {isReady ? 'Ready to Move' : 'Under Construction'}
+                                                        {isReady
+                                                            ? 'Ready to Move'
+                                                            : 'Under Construction'}
                                                     </span>
                                                 </motion.div>
 
@@ -576,14 +637,19 @@ const PropertyDetail = () => {
                                                 </motion.div>
 
                                                 {isHotel && (
-                                                    <motion.div variants={item} className="mt-4">
+                                                    <motion.div
+                                                        variants={item}
+                                                        className="mt-4"
+                                                    >
                                                         <Button
                                                             asChild
                                                             size="lg"
                                                             className="w-full bg-cyan-500/90 hover:bg-cyan-500"
                                                         >
                                                             <a
-                                                                href={BUY_SHARE_URL}
+                                                                href={
+                                                                    BUY_SHARE_URL
+                                                                }
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                             >
@@ -815,7 +881,10 @@ const PropertyDetail = () => {
                                     {/* Phones/tablets: Airbnb-style "unit at a glance": a summary line of the key
                                         rooms, then plain rows (icon + label, value on the right) with thin dividers. */}
                                     {(() => {
-                                        const MOBILE_SPEC_ICONS: Record<string, typeof Bed> = {
+                                        const MOBILE_SPEC_ICONS: Record<
+                                            string,
+                                            typeof Bed
+                                        > = {
                                             Bedroom: Bed,
                                             Bathroom: Bath,
                                             Balcony: Fence,
@@ -826,7 +895,10 @@ const PropertyDetail = () => {
                                             'Garage Size': Ruler,
                                             'Apartment Size': Ruler,
                                         };
-                                        const SUMMARY: Record<string, [string, string]> = {
+                                        const SUMMARY: Record<
+                                            string,
+                                            [string, string]
+                                        > = {
                                             Bedroom: ['bedroom', 'bedrooms'],
                                             Bathroom: ['bath', 'baths'],
                                             Balcony: ['balcony', 'balconies'],
@@ -834,18 +906,24 @@ const PropertyDetail = () => {
                                         const isCount = (v: unknown) =>
                                             /^\d+$/.test(String(v).trim());
                                         const summary = unitSpecs.filter(
-                                            (spec) => SUMMARY[spec.label] && isCount(spec.value),
+                                            (spec) =>
+                                                SUMMARY[spec.label] &&
+                                                isCount(spec.value),
                                         );
                                         const rows = unitSpecs.filter(
                                             (spec) => !summary.includes(spec),
                                         );
                                         const displayValue = (v: unknown) => {
                                             const text = String(v).trim();
-                                            if (/^yes$/i.test(text)) return 'Included';
-                                            if (/^no$/i.test(text)) return 'Not included';
+                                            if (/^yes$/i.test(text))
+                                                return 'Included';
+                                            if (/^no$/i.test(text))
+                                                return 'Not included';
                                             return text;
                                         };
-                                        const ease = [0.22, 1, 0.36, 1] as const;
+                                        const ease = [
+                                            0.22, 1, 0.36, 1,
+                                        ] as const;
 
                                         return (
                                             <div className="lg:hidden">
@@ -853,46 +931,91 @@ const PropertyDetail = () => {
                                                     <motion.p
                                                         initial="hidden"
                                                         whileInView="show"
-                                                        viewport={{ once: true, amount: 0.6 }}
+                                                        viewport={{
+                                                            once: true,
+                                                            amount: 0.6,
+                                                        }}
                                                         variants={{
                                                             hidden: {},
-                                                            show: { transition: { staggerChildren: 0.18 } },
+                                                            show: {
+                                                                transition: {
+                                                                    staggerChildren: 0.18,
+                                                                },
+                                                            },
                                                         }}
                                                         className="flex flex-wrap items-center gap-x-2 gap-y-2 text-lg text-white sm:text-xl"
                                                     >
-                                                        {summary.map((spec, i) => {
-                                                            const Icon = MOBILE_SPEC_ICONS[spec.label] ?? spec.icon;
-                                                            const n = Number(spec.value);
-                                                            const [one, many] = SUMMARY[spec.label];
-                                                            return (
-                                                                <motion.span
-                                                                    key={spec.label}
-                                                                    variants={{
-                                                                        hidden: { opacity: 0, y: 8, filter: 'blur(6px)' },
-                                                                        show: {
-                                                                            opacity: 1,
-                                                                            y: 0,
-                                                                            filter: 'blur(0px)',
-                                                                            transition: { duration: 0.5, ease },
-                                                                        },
-                                                                    }}
-                                                                    className="inline-flex items-center gap-2"
-                                                                >
-                                                                    {i > 0 && (
-                                                                        <span className="text-white/30" aria-hidden>
-                                                                            ·
+                                                        {summary.map(
+                                                            (spec, i) => {
+                                                                const Icon =
+                                                                    MOBILE_SPEC_ICONS[
+                                                                        spec
+                                                                            .label
+                                                                    ] ??
+                                                                    spec.icon;
+                                                                const n =
+                                                                    Number(
+                                                                        spec.value,
+                                                                    );
+                                                                const [
+                                                                    one,
+                                                                    many,
+                                                                ] =
+                                                                    SUMMARY[
+                                                                        spec
+                                                                            .label
+                                                                    ];
+                                                                return (
+                                                                    <motion.span
+                                                                        key={
+                                                                            spec.label
+                                                                        }
+                                                                        variants={{
+                                                                            hidden: {
+                                                                                opacity: 0,
+                                                                                y: 8,
+                                                                                filter: 'blur(6px)',
+                                                                            },
+                                                                            show: {
+                                                                                opacity: 1,
+                                                                                y: 0,
+                                                                                filter: 'blur(0px)',
+                                                                                transition:
+                                                                                    {
+                                                                                        duration: 0.5,
+                                                                                        ease,
+                                                                                    },
+                                                                            },
+                                                                        }}
+                                                                        className="inline-flex items-center gap-2"
+                                                                    >
+                                                                        {i >
+                                                                            0 && (
+                                                                            <span
+                                                                                className="text-white/30"
+                                                                                aria-hidden
+                                                                            >
+                                                                                ·
+                                                                            </span>
+                                                                        )}
+                                                                        <Icon className="h-5 w-5 text-sky-400" />
+                                                                        <span>
+                                                                            <span className="font-semibold">
+                                                                                {
+                                                                                    n
+                                                                                }
+                                                                            </span>{' '}
+                                                                            <span className="text-white/70">
+                                                                                {n ===
+                                                                                1
+                                                                                    ? one
+                                                                                    : many}
+                                                                            </span>
                                                                         </span>
-                                                                    )}
-                                                                    <Icon className="h-5 w-5 text-sky-400" />
-                                                                    <span>
-                                                                        <span className="font-semibold">{n}</span>{' '}
-                                                                        <span className="text-white/70">
-                                                                            {n === 1 ? one : many}
-                                                                        </span>
-                                                                    </span>
-                                                                </motion.span>
-                                                            );
-                                                        })}
+                                                                    </motion.span>
+                                                                );
+                                                            },
+                                                        )}
                                                     </motion.p>
                                                 )}
 
@@ -900,13 +1023,19 @@ const PropertyDetail = () => {
                                                     <motion.ul
                                                         initial="hidden"
                                                         whileInView="show"
-                                                        viewport={{ once: true, amount: 0.2 }}
+                                                        viewport={{
+                                                            once: true,
+                                                            amount: 0.2,
+                                                        }}
                                                         variants={{
                                                             hidden: {},
                                                             show: {
                                                                 transition: {
                                                                     staggerChildren: 0.08,
-                                                                    delayChildren: summary.length ? 0.35 : 0,
+                                                                    delayChildren:
+                                                                        summary.length
+                                                                            ? 0.35
+                                                                            : 0,
                                                                 },
                                                             },
                                                         }}
@@ -917,31 +1046,52 @@ const PropertyDetail = () => {
                                                         }
                                                     >
                                                         {rows.map((spec) => {
-                                                            const Icon = MOBILE_SPEC_ICONS[spec.label] ?? spec.icon;
-                                                            const value = displayValue(spec.value);
-                                                            const muted = value === 'Not included';
+                                                            const Icon =
+                                                                MOBILE_SPEC_ICONS[
+                                                                    spec.label
+                                                                ] ?? spec.icon;
+                                                            const value =
+                                                                displayValue(
+                                                                    spec.value,
+                                                                );
+                                                            const muted =
+                                                                value ===
+                                                                'Not included';
                                                             return (
                                                                 <motion.li
-                                                                    key={spec.label}
+                                                                    key={
+                                                                        spec.label
+                                                                    }
                                                                     variants={{
-                                                                        hidden: { opacity: 0, x: -20 },
+                                                                        hidden: {
+                                                                            opacity: 0,
+                                                                            x: -20,
+                                                                        },
                                                                         show: {
                                                                             opacity: 1,
                                                                             x: 0,
-                                                                            transition: { duration: 0.5, ease },
+                                                                            transition:
+                                                                                {
+                                                                                    duration: 0.5,
+                                                                                    ease,
+                                                                                },
                                                                         },
                                                                     }}
                                                                     className={`flex justify-between gap-4 py-4 ${spec.full ? 'items-start' : 'items-center'}`}
                                                                 >
                                                                     <span className="flex shrink-0 items-center gap-3 text-base text-white/85">
                                                                         <Icon className="h-5 w-5 shrink-0 text-white/60" />
-                                                                        <span className="truncate">{spec.label}</span>
+                                                                        <span className="truncate">
+                                                                            {
+                                                                                spec.label
+                                                                            }
+                                                                        </span>
                                                                     </span>
                                                                     <span
                                                                         className={
                                                                             muted
-                                                                                ? 'min-w-0 text-right text-sm text-white/40 [overflow-wrap:anywhere]'
-                                                                                : 'min-w-0 text-right text-sm font-semibold text-white [overflow-wrap:anywhere]'
+                                                                                ? 'min-w-0 text-right text-sm [overflow-wrap:anywhere] text-white/40'
+                                                                                : 'min-w-0 text-right text-sm font-semibold [overflow-wrap:anywhere] text-white'
                                                                         }
                                                                     >
                                                                         {value}
@@ -979,10 +1129,13 @@ const PropertyDetail = () => {
                                                             spec.full
                                                                 ? undefined
                                                                 : {
-                                                                      display: '-webkit-box',
+                                                                      display:
+                                                                          '-webkit-box',
                                                                       WebkitLineClamp: 2,
-                                                                      WebkitBoxOrient: 'vertical',
-                                                                      overflow: 'hidden',
+                                                                      WebkitBoxOrient:
+                                                                          'vertical',
+                                                                      overflow:
+                                                                          'hidden',
                                                                   }
                                                         }
                                                         title={String(
@@ -1269,23 +1422,25 @@ const PropertyDetail = () => {
 
                         {/* Map Container - Enhanced Visual Design */}
                         {projectDetails.google_map_url && (
-                        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                            <div className="group relative">
-                                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-cyan-500/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
-                                <div className="relative h-[45vh] w-full overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-2xl transition-all duration-500 group-hover:border-primary/30 sm:h-[55vh] lg:h-[65vh]">
-                                    <div className="h-full w-full contrast-[1.1] grayscale invert-[0.05] transition-all duration-1000 ease-in-out group-hover:grayscale-0 group-hover:invert-[0.02]">
-                                        <MapComponent
-                                            width="100%"
-                                            height="100%"
-                                            src={projectDetails.google_map_url}
-                                        />
-                                    </div>
+                            <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                                <div className="group relative">
+                                    <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-cyan-500/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
+                                    <div className="relative h-[45vh] w-full overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-2xl transition-all duration-500 group-hover:border-primary/30 sm:h-[55vh] lg:h-[65vh]">
+                                        <div className="h-full w-full contrast-[1.1] grayscale invert-[0.05] transition-all duration-1000 ease-in-out group-hover:grayscale-0 group-hover:invert-[0.02]">
+                                            <MapComponent
+                                                width="100%"
+                                                height="100%"
+                                                src={
+                                                    projectDetails.google_map_url
+                                                }
+                                            />
+                                        </div>
 
-                                    {/* Subtle top-left fade for depth */}
-                                    <div className="pointer-events-none absolute top-0 left-0 h-1/3 w-1/3 rounded-full bg-gradient-to-br from-black/20 to-transparent blur-2xl" />
+                                        {/* Subtle top-left fade for depth */}
+                                        <div className="pointer-events-none absolute top-0 left-0 h-1/3 w-1/3 rounded-full bg-gradient-to-br from-black/20 to-transparent blur-2xl" />
+                                    </div>
                                 </div>
                             </div>
-                        </div>
                         )}
                     </section>
 

@@ -1,5 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import {
+    AnimatePresence,
+    motion,
+    useScroll,
+    useTransform,
+} from 'framer-motion';
 import {
     ArrowLeft,
     BedDouble,
@@ -44,15 +49,14 @@ const OceanBackdrop = () => {
 
             {/* Caustics / light rays */}
             <div className="absolute inset-0 opacity-60 mix-blend-screen [background:radial-gradient(60%_40%_at_50%_10%,rgba(125,211,252,0.18),transparent_60%)]" />
-            <div className="absolute inset-0 opacity-30 [background:linear-gradient(115deg,transparent_0%,rgba(34,211,238,0.10)_35%,transparent_70%)] blur-2xl" />
+            <div className="absolute inset-0 opacity-30 blur-2xl [background:linear-gradient(115deg,transparent_0%,rgba(34,211,238,0.10)_35%,transparent_70%)]" />
 
             {/* Surface shimmer line */}
-            <div className="absolute left-0 right-0 top-24 h-px bg-gradient-to-r from-transparent via-cyan-200/40 to-transparent" />
+            <div className="absolute top-24 right-0 left-0 h-px bg-gradient-to-r from-transparent via-cyan-200/40 to-transparent" />
 
             {/* Rising bubbles */}
             {bubbles.map((b, idx) => (
                 <motion.div
-
                     key={idx}
                     className="absolute bottom-[-60px] rounded-full border border-cyan-200/25 bg-cyan-200/5 backdrop-blur-sm"
                     style={{
@@ -144,19 +148,26 @@ const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
     // }
 
     // Amenities from facilities
-    const amenities = projectDetails.facilities?.map((facility) => ({
-        name: facility.name,
-        icon: facility.name.toLowerCase().includes('spa') ||
-        facility.name.toLowerCase().includes('pool')
-            ? Sparkles : Wifi,
-    })) || [];
+    const amenities =
+        projectDetails.facilities?.map((facility) => ({
+            name: facility.name,
+            icon:
+                facility.name.toLowerCase().includes('spa') ||
+                facility.name.toLowerCase().includes('pool')
+                    ? Sparkles
+                    : Wifi,
+        })) || [];
 
     // Hotel specs from details (hotels have rooms and a star rating, not apartment units)
     const details = projectDetails.details;
     const hotelSpecs = [
         { name: 'Rooms', icon: BedDouble, value: details?.rooms },
         { name: 'Star Rating', icon: Star, value: starLabel },
-        { name: 'Direction', icon: Compass, value: details?.apartment_direction },
+        {
+            name: 'Direction',
+            icon: Compass,
+            value: details?.apartment_direction,
+        },
         { name: 'Parking', icon: Car, value: details?.parking },
         { name: 'Garage No.', icon: Car, value: details?.garage_no },
         { name: 'Garage Size', icon: Ruler, value: details?.garage_size },
@@ -222,10 +233,19 @@ const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
                                         className="gap-1 bg-amber-400/90 text-slate-950"
                                         aria-label={starLabel ?? undefined}
                                     >
-                                        {Array.from({ length: starRating }, (_, i) => (
-                                            <Star key={i} className="h-3 w-3 fill-current" aria-hidden="true" />
-                                        ))}
-                                        <span className="ml-1">{starRating}-Star</span>
+                                        {Array.from(
+                                            { length: starRating },
+                                            (_, i) => (
+                                                <Star
+                                                    key={i}
+                                                    className="h-3 w-3 fill-current"
+                                                    aria-hidden="true"
+                                                />
+                                            ),
+                                        )}
+                                        <span className="ml-1">
+                                            {starRating}-Star
+                                        </span>
                                     </Badge>
                                 )}
                             </div>
@@ -330,7 +350,10 @@ const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
                                                     exit={{ opacity: 0 }}
-                                                    transition={{ duration: 1.2, ease: 'easeInOut' }}
+                                                    transition={{
+                                                        duration: 1.2,
+                                                        ease: 'easeInOut',
+                                                    }}
                                                 />
                                             </AnimatePresence>
                                             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent" />
@@ -377,9 +400,7 @@ const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
                                                     <p className="text-slate-400">
                                                         Star Rating
                                                     </p>
-                                                    <p>
-                                                        {starLabel ?? 'N/A'}
-                                                    </p>
+                                                    <p>{starLabel ?? 'N/A'}</p>
                                                 </div>
                                                 <div>
                                                     <p className="text-slate-400">
@@ -535,13 +556,13 @@ const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
                                                 Explore on the Map
                                             </h2>
                                             <p className="text-xs text-slate-300">
-                                                Discover nearby attractions
-                                                and surroundings.
+                                                Discover nearby attractions and
+                                                surroundings.
                                             </p>
                                         </div>
                                     </div>
                                     <div className="group relative">
-                                        <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-cyan-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                        <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-sky-500/10 to-cyan-500/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
                                         <div className="relative h-[65vh] w-full overflow-hidden rounded-2xl border border-cyan-200/15 bg-slate-950/40 shadow-2xl transition-all duration-500 group-hover:border-primary/30">
                                             <div className="h-full w-full transition-all duration-1000 ease-in-out group-hover:brightness-110">
                                                 <MapComponent
@@ -594,4 +615,3 @@ const HotelDetails = () => {
 };
 
 export default HotelDetails;
-
