@@ -36,9 +36,10 @@
             <script type="application/ld+json" inertia="schema">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @endif
     @endif
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    {{-- Browsers cache icons for a long time: bump ?v= here and in site.webmanifest when the images change. --}}
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+    <link rel="manifest" href="/site.webmanifest?v=2">
     @viteReactRefresh
     @routes
     @php($pageFile = file_exists(resource_path("js/pages/{$page['component']}.tsx")) ? "resources/js/pages/{$page['component']}.tsx" : "resources/js/cms/pages/{$page['component']}.tsx")
