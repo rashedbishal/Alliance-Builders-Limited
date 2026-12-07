@@ -84,31 +84,8 @@ const OceanBackdrop = () => {
     );
 };
 
-const HotelDetails = () => {
-    const [activeImage, setActiveImage] = useState(0);
-    const { projectDetails } = usePage<{ projectDetails: Project }>().props;
-
+const HotelContent = ({ projectDetails }: { projectDetails: Project }) => {
     console.log('Project details', projectDetails);
-
-    if (!projectDetails) {
-        return (
-            <AppLayout>
-                <div className="flex min-h-screen items-center justify-center bg-slate-950">
-                    <div className="text-center">
-                        <h1 className="mb-4 text-4xl font-bold text-white">
-                            Hotel Not Found
-                        </h1>
-                        <Link href="/hotels-resorts">
-                            <Button className="bg-primary hover:bg-primary/90">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Back to Hotels &amp; Resorts
-                            </Button>
-                        </Link>
-                    </div>
-                </div>
-            </AppLayout>
-        );
-    }
 
     // Dates are free text from the CMS ("2027", "Mar 2027", "06 Mar 2027"), shown as typed.
     const formatDate = (value: string | null) => value?.trim() || 'TBA';
@@ -186,7 +163,7 @@ const HotelDetails = () => {
     ].filter((spec) => spec.value);
 
     const primaryImage =
-        images[activeImage] || projectDetails.project_images?.[0]?.image || '';
+        images[0] || projectDetails.project_images?.[0]?.image || '';
 
     const [signatureIndex, setSignatureIndex] = useState(0);
     useEffect(() => {
@@ -325,8 +302,13 @@ const HotelDetails = () => {
                                                     Buy Share Now
                                                 </a>
                                             </Button>
-                                            <Button className="mt-2 w-full bg-cyan-500/90 hover:bg-cyan-500">
-                                                Enquire About This Hotel
+                                            <Button
+                                                asChild
+                                                className="mt-2 w-full bg-cyan-500/90 hover:bg-cyan-500"
+                                            >
+                                                <Link href="/contact">
+                                                    Enquire About This Hotel
+                                                </Link>
                                             </Button>
                                         </CardContent>
                                     </Card>
@@ -583,6 +565,32 @@ const HotelDetails = () => {
             </div>
         </AppLayout>
     );
+};
+
+const HotelDetails = () => {
+    const { projectDetails } = usePage<{ projectDetails: Project }>().props;
+
+    if (!projectDetails) {
+        return (
+            <AppLayout>
+                <div className="flex min-h-screen items-center justify-center bg-slate-950">
+                    <div className="text-center">
+                        <h1 className="mb-4 text-4xl font-bold text-white">
+                            Hotel Not Found
+                        </h1>
+                        <Link href="/hotels-resorts">
+                            <Button className="bg-primary hover:bg-primary/90">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Back to Hotels &amp; Resorts
+                            </Button>
+                        </Link>
+                    </div>
+                </div>
+            </AppLayout>
+        );
+    }
+
+    return <HotelContent projectDetails={projectDetails} />;
 };
 
 export default HotelDetails;

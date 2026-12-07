@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { AnimatePresence, motion, useScroll } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
     Bath,
     Bed,
@@ -74,7 +74,6 @@ import 'yet-another-react-lightbox/plugins/thumbnails.css';
 
 const PropertyDetail = () => {
     const { projectDetails } = usePage<{ projectDetails: Project }>().props;
-    const heroRef = useRef(null);
     const { isFavorite, toggleFavorite, SAVED_EVENT } = useFavorites();
     const [activeImage, setActiveImage] = useState(0);
     // Slide direction for the hero image transition: 1 = next (from right), -1 = previous.
